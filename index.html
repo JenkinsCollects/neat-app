@@ -346,6 +346,9 @@ select, .szrow input[type="number"] { font: inherit; font-size: 14px; padding: 8
 .shrow input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 9px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
 #upd, #ios { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--fg); color: var(--bg); border-radius: 12px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
 #upd button, #ios button { background: var(--bg); color: var(--fg); border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 600; }
+.bkbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 10px 12px; margin-bottom: 12px; background: var(--surface); border: 1px solid var(--warn); border-radius: 12px; font-size: 13.5px; }
+.bkbar .bkacts { display: flex; gap: 8px; }
+.bkbar .go, .bkbar .ghost { padding: 8px 12px; font-size: 13.5px; }
 .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 #bf .lbl-t { display: block; margin-bottom: 4px; }
 #bf input[type="text"], #bf input[type="number"], #bf select, #bf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
@@ -380,11 +383,13 @@ select, .szrow input[type="number"] { font: inherit; font-size: 14px; padding: 8
 <div class="wrap">
   <header>
     <div class="hl"><h1>Neat</h1></div>
-    <div class="hbtns"><button type="button" class="ghost" id="savebtn">Save</button><button type="button" class="ghost" id="expbtn">Copy export</button><button type="button" class="ghost" id="impbtn">Import</button></div>
+    <div class="hbtns"><button type="button" class="ghost" id="savebtn">Save</button><button type="button" class="ghost" id="bkbtn">Backup</button><button type="button" class="ghost" id="impbtn">Import</button></div>
   </header>
   <div id="summary">Loading shelf</div>
   <p class="left" id="bkp" style="text-align:left;margin:-8px 0 4px"></p>
+  <div id="bkbar" class="bkbar" hidden role="alert"><span id="bkwhy"></span><span class="bkacts"><button type="button" class="go" id="bkgo">Save backup</button><button type="button" class="ghost" id="bklater">Not now</button></span></div>
   <p class="left" id="savemsg" aria-live="polite" style="text-align:left;margin:0 0 10px"></p>
+  <p class="left" style="margin:0 0 8px"><button type="button" class="lnk" id="expbtn">Copy backup as text instead</button></p>
   <textarea id="exp" rows="5" readonly hidden aria-label="Export data" style="margin-bottom:12px"></textarea>
 
   <nav class="tabs" role="tablist" aria-label="Views">
@@ -740,8 +745,13 @@ function paintBackup() {
   var days = ok ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
   var when = !ok ? "never" : days <= 0 ? "today" : days === 1 ? "1 day ago" : days + " days ago";
   el.textContent = "Last backup: " + when + (since ? " | " + since + (since === 1 ? " new blind" : " new blinds") + " since" : "");
-  var warn = (!ok && (since || S.pours.length)) || (ok && days > 14) || since >= 3;
+  var warn = (!ok && (B.length >= 3 || since || S.pours.length)) || (ok && days > 7) || since >= 3;
   el.style.color = warn ? "var(--warn)" : "";
+  var bar = $("#bkbar");
+  if (bar) {
+    var why = !ok ? "You haven't backed up yet. If this phone is lost or reset, your shelf and notes go with it." : since >= 3 ? since + " new blinds since your last backup." : "Your last backup was " + days + " days ago.";
+    bar.hidden = !(warn && !S.bkLater && B.length); $("#bkwhy").textContent = why;
+  }
 }
 function renderSummary() {
   var open = 0, sealed = 0, low = 0, fin = 0;
@@ -1661,6 +1671,43 @@ document.addEventListener("click", function (e) {
   else if (t.closest("#shd-save")) saveShelves();
   else if (t.closest("#w-add")) openForm(null);
   else if (t.closest("#w-imp")) openImport();
+});
+
+/* backup to a file (share sheet where available) */
+function backupDone(msg) {
+  S.lastExport = new Date().toISOString(); schedule("fills"); paintBackup();
+  var sm = $("#savemsg"); if (sm) sm.textContent = msg;
+}
+function backupText(txt) {
+  var box = $("#exp"); if (box) { box.value = txt; box.hidden = false; }
+  var manual = function () { var sm = $("#savemsg"); if (sm) sm.textContent = "Select the text below and copy it, then paste it into Notes."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { backupDone("Backup copied as text. Paste it into Notes to keep it."); }, manual);
+  else manual();
+}
+function doBackup() {
+  var txt = exportText(), name = "neat-backup-" + new Date().toISOString().slice(0, 10) + ".json", file = null;
+  try { file = new File([txt], name, { type: "application/json" }); } catch (e) {}
+  var viaDownload = function () {
+    try {
+      var url = URL.createObjectURL(new Blob([txt], { type: "application/json" })), a = document.createElement("a");
+      a.href = url; a.download = name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      backupDone("Backup file " + name + " created. Check your Downloads or Files app.");
+    } catch (e) { backupText(txt); }
+  };
+  if (file && navigator.canShare && navigator.share) {
+    var ok = false; try { ok = navigator.canShare({ files: [file] }); } catch (e) {}
+    if (ok) {
+      navigator.share({ files: [file], title: "Neat backup" }).then(function () { backupDone("Backup shared. Make sure you saved it to Files or sent it to yourself."); }, function (e) { if (e && e.name === "AbortError") return; viaDownload(); });
+      return;
+    }
+  }
+  viaDownload();
+}
+document.addEventListener("click", function (e) {
+  var t = e.target; if (!t.closest) return;
+  if (t.closest("#bkbtn") || t.closest("#bkgo")) doBackup();
+  else if (t.closest("#bklater")) { S.bkLater = true; paintBackup(); }
 });
 
 /* import */

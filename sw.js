@@ -1,5 +1,5 @@
 /* Neat service worker. VERSION is stamped from the file contents by build.py, so any change to the app produces a new worker. */
-var VERSION = "bdf6f1f00e9b";
+var VERSION = "e3589e7f96ef";
 var CACHE = "neat-" + VERSION;
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./fonts/bsd-700.woff2", "./fonts/bsd-800.woff2", "./fonts/instrument-400.woff2", "./fonts/instrument-500.woff2", "./fonts/instrument-600.woff2", "./fonts/plexmono-400.woff2", "./fonts/plexmono-500.woff2", "./icons/apple-touch-icon.png", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-maskable-512.png"];
 self.addEventListener("install", function (e) {
