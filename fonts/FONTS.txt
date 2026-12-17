@@ -1,0 +1,3 @@
+Fonts bundled for offline use, all licensed under the SIL Open Font License 1.1:
+Big Shoulders Display (Patric King / Chicago Design), IBM Plex Mono (IBM), Instrument Sans (Instrument).
+Files are the latin subsets from the Fontsource packages. License text: https://openfontlicense.org/

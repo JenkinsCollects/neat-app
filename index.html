@@ -1,0 +1,1942 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Neat</title>
+<meta name="theme-color" content="#EFE7DA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15100B" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Neat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<!-- Copyright 2026 Neat. All rights reserved. -->
+<style>
+@font-face { font-family: "Big Shoulders Display"; font-weight: 700; font-style: normal; font-display: swap; src: url(fonts/bsd-700.woff2) format("woff2"); }
+@font-face { font-family: "Big Shoulders Display"; font-weight: 800; font-style: normal; font-display: swap; src: url(fonts/bsd-800.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/plexmono-400.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/plexmono-500.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url(fonts/instrument-400.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url(fonts/instrument-500.woff2) format("woff2"); }
+@font-face { font-family: "Instrument Sans"; font-weight: 600; font-style: normal; font-display: swap; src: url(fonts/instrument-600.woff2) format("woff2"); }
+:root { color-scheme: light; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden]:not([hidden=until-found i]) { display: none !important; }
+</style>
+<style>
+/* Layout: plank-ruled shelves of bottle tiles that fill like the real bottle; a Pour tab draws one open bottle at random; tapping a bottle opens a sheet to set fill level. */
+:root {
+  --bg: #EFE7DA;
+  --surface: #F8F3EA;
+  --fg: #2A1D12;
+  --muted: #6B5A48;
+  --line: #D8CBB7;
+  --accent: #9A4A12;
+  --on-accent: #FFFFFF;
+  --liquid: #B5621A;
+  --liquid-hi: #D88A2C;
+  --glass: #E6DCCB;
+  --glass-line: #8A7560;
+  --label: #F1EBDC;
+  --label-ink: #8C8370;
+  --cap: #4A3A2C;
+  --seal: #9A2E21;
+  --warn: #B02F1F;
+  --wood: #A47C50;
+  --wood-hi: #C09B6F;
+  --font-display: "Big Shoulders Display", "Arial Narrow", Impact, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15100B;
+    --surface: #211A12;
+    --fg: #EDE3D3;
+    --muted: #A89883;
+    --line: #36291D;
+    --accent: #E0944A;
+    --on-accent: #1A0F05;
+    --liquid: #E09636;
+    --liquid-hi: #F0B35E;
+    --glass: #2D2418;
+    --glass-line: #7A6850;
+    --label: #D9D2BF;
+    --label-ink: #7C745F;
+    --cap: #6B5A48;
+    --seal: #C4483A;
+    --warn: #FF8D78;
+    --wood: #5A4129;
+    --wood-hi: #7A5A3A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15100B;
+  --surface: #211A12;
+  --fg: #EDE3D3;
+  --muted: #A89883;
+  --line: #36291D;
+  --accent: #E0944A;
+  --on-accent: #1A0F05;
+  --liquid: #E09636;
+  --liquid-hi: #F0B35E;
+  --glass: #2D2418;
+  --glass-line: #7A6850;
+  --label: #D9D2BF;
+  --label-ink: #7C745F;
+  --cap: #6B5A48;
+  --seal: #C4483A;
+  --warn: #FF8D78;
+  --wood: #5A4129;
+  --wood-hi: #7A5A3A;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.45;
+  padding-block: 20px calc(70px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 980px; margin: 0 auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+h1, h2 { font-family: var(--font-display); text-transform: uppercase; margin: 0; text-wrap: balance; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+header { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 10px; margin-bottom: 6px; }
+.hl { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.hbtns { display: flex; gap: 6px; flex: none; }
+.hbtns .ghost { padding: 6px 10px; font-size: 13px; }
+h1 { font-size: 46px; font-weight: 800; letter-spacing: 0.03em; line-height: 1; }
+#summary { font-family: var(--font-mono); font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+
+.tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tabs button {
+  background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px;
+  padding: 8px 0 7px; font-family: var(--font-display); font-weight: 700; font-size: 22px;
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+}
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+#note { font-size: 13px; color: var(--warn); margin: 0 0 12px; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 18px; }
+.tools input[type="search"] {
+  flex: 1 1 180px; min-width: 0; font: inherit; padding: 8px 10px; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+}
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+#fseg { flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 2px; }
+#fseg::-webkit-scrollbar { display: none; }
+#fseg button { flex: none; white-space: nowrap; }
+.seg button {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
+  padding: 7px 12px; font-size: 13.5px; font-weight: 500;
+}
+.seg button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+
+.shelf-h { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 10px; }
+.shelf-h h2 { font-size: 26px; font-weight: 700; letter-spacing: 0.08em; }
+.shelf-h .ct { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.shelf-h::after { content: ""; flex: 1; height: 0; border-top: 2px solid var(--line); transform: translateY(-4px); }
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 10px; margin-bottom: 26px; }
+
+.tile {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  min-width: 0; padding: 26px 8px 9px; text-align: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+}
+.tile:hover { border-color: var(--accent); }
+.tile .bt { position: relative; padding-bottom: 3px; width: 100%; display: flex; justify-content: center; }
+.tile .bt svg { height: 92px; width: auto; display: block; margin-bottom: -4px; }
+.ic { display: flex; gap: 5px; justify-content: center; align-items: center; min-height: 16px; color: var(--accent); }
+.ico { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+#legend { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.lgrow { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.lg { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+.lg .ico { color: var(--accent); }
+.sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; border: 1px solid var(--line); position: relative; }
+.sw.lab { background: var(--label); }
+.sw .dot { position: absolute; right: 2px; bottom: 2px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+.sw .bar { position: absolute; left: 0; right: 0; bottom: 2px; height: 3px; background: var(--accent); }
+.c { position: absolute; top: 7px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.c.tl { left: 9px; } .c.tr { right: 9px; }
+.meta .rt { color: var(--accent); font-weight: 500; } .meta .rt.man { color: var(--muted); }
+.bdg { display: inline-grid; place-items: center; width: 15px; height: 15px; border: 1.5px solid var(--muted); border-radius: 3px; color: var(--muted); font: 700 10px/1 var(--font-mono); }
+.bdg.seal { border-color: var(--seal); color: var(--seal); }
+.qtyc { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.tile .bt::after { content: ""; position: absolute; left: -8px; right: -8px; bottom: 0; height: 4px; background: linear-gradient(var(--wood-hi), var(--wood)); }
+.nm {
+  font-size: 12.5px; font-weight: 600; line-height: 1.25; min-height: 2.5em; width: 100%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.meta { display: flex; justify-content: space-between; width: 100%; font-family: var(--font-mono); font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.meta .pc { color: var(--fg); font-weight: 500; }
+.meta .pc.low { color: var(--warn); }
+.pill {
+  position: absolute; top: 6px; left: 6px; font-style: normal; font-family: var(--font-mono);
+  font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 5px; border-radius: 3px; z-index: 2;
+  background: var(--bg); color: var(--muted); border: 1px solid var(--line);
+}
+.pill.seal { color: var(--seal); border-color: var(--seal); }
+.pill.low { color: var(--warn); border-color: var(--warn); }
+.qty { position: absolute; top: 6px; right: 6px; font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.empty { color: var(--muted); padding: 24px 0; }
+
+/* bottle drawing */
+svg .glass { fill: var(--glass); }
+svg .outline { stroke: var(--glass-line); stroke-width: 1.5; fill: none; }
+svg .liq { fill: var(--liquid); }
+svg .meniscus { fill: var(--liquid-hi); }
+svg .label { fill: var(--label); opacity: 0.93; }
+svg .lbl { fill: var(--label-ink); }
+svg .cap { fill: var(--cap); }
+svg .cap.sealed, svg .wax { fill: var(--seal); }
+svg.bp .liq { fill: #8A4210; } svg.bp .meniscus { fill: #B5651F; }
+svg.ty-rye .label { fill: #3E6B4A; opacity: 1; } svg.ty-wheat .label { fill: #7A2A32; opacity: 1; }
+svg.ty-rye .lbl, svg.ty-wheat .lbl { fill: #EFE6D2; opacity: 0.85; }
+svg.ty-rye .mark, svg.ty-wheat .mark, svg.ty-rye .band, svg.ty-wheat .band { fill: #F1E6C8; opacity: 1; }
+svg .mark { fill: var(--accent); }
+svg .band { fill: var(--accent); opacity: 0.85; }
+svg .q { font-family: var(--font-display); font-weight: 800; font-size: 18px; fill: var(--label-ink); }
+
+/* pour tab */
+.ctl { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.lbl-t { font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.chk { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 8px; }
+.chk input { width: 18px; height: 18px; accent-color: var(--accent); }
+.go {
+  background: var(--accent); color: var(--on-accent); border: 0; border-radius: 8px;
+  padding: 12px 18px; font-weight: 600; font-size: 15px;
+}
+.go[disabled] { opacity: 0.55; cursor: default; }
+.ghost { background: none; border: 1px solid var(--line); border-radius: 8px; padding: 11px 16px; font-weight: 500; }
+.pourgrid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 28px; align-items: start; }
+.stage {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-height: 240px;
+}
+.stage svg { height: 190px; width: auto; display: block; }
+.stage h2 { font-size: 34px; font-weight: 800; line-height: 1.02; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.stage .sub { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin: 6px 0 14px; font-variant-numeric: tabular-nums; }
+.stage .acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.stage .done { font-size: 14px; margin: 0 0 12px; }
+.stage.none { display: block; color: var(--muted); }
+.recent { margin-top: 22px; }
+.recent h2 { font-size: 20px; letter-spacing: 0.08em; margin-bottom: 6px; }
+.recent ul { list-style: none; margin: 0; padding: 0; }
+.recent li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.recent li span:last-child { font-family: var(--font-mono); font-size: 12px; color: var(--muted); white-space: nowrap; }
+.recent li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+
+/* sheet */
+dialog {
+  margin: auto auto 0; width: min(520px, 100%); max-width: 100%; padding: 0; border: 1px solid var(--line);
+  border-radius: 16px 16px 0 0; background: var(--bg); color: var(--fg); max-height: 84vh; overflow: auto;
+}
+dialog::backdrop { background: rgba(14, 9, 4, 0.55); }
+@media (min-width: 700px) { dialog { margin: auto; border-radius: 16px; } }
+.sh { padding: 16px 18px; padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; gap: 14px; }
+#sh-pour { position: sticky; bottom: 10px; z-index: 3; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28); }
+.sh-head { display: flex; flex-direction: row-reverse; justify-content: flex-end; gap: 12px; align-items: flex-start; }
+.sh-head h2 { font-size: 30px; font-weight: 800; line-height: 1.02; letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.xbtn { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; width: 38px; height: 38px; font-size: 20px; line-height: 1; flex: none; }
+.sh-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
+.sh-main svg { height: 150px; width: auto; display: block; }
+dl { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3px 12px; font-size: 13.5px; }
+dt { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); padding-top: 2px; }
+dd { margin: 0; overflow-wrap: anywhere; }
+.fillrow { display: flex; justify-content: space-between; align-items: baseline; }
+.fillrow output { font-family: var(--font-mono); font-size: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+input[type="range"] { width: 100%; accent-color: var(--accent); height: 28px; }
+.left { font-size: 13px; color: var(--muted); margin: 0; }
+
+/* blind tab */
+.stack { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.stack > * { max-width: 100%; }
+.bl-head { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; }
+.bl-head h2 { font-size: 32px; font-weight: 800; letter-spacing: 0.04em; }
+.bl-head .ct { font-size: 12px; color: var(--muted); }
+.glist { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.gcard {
+  position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 10px 2px;
+}
+.gcard.drag { z-index: 5; border-color: var(--accent); box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28); }
+.gcard.ins { box-shadow: 0 -4px 0 -1px var(--accent); }
+.gcard.ins-end { box-shadow: 0 4px 0 -1px var(--accent); }
+.grip {
+  width: 34px; height: 56px; border: 0; background: none; padding: 0; touch-action: none; cursor: grab;
+  display: grid; grid-template-columns: repeat(2, 4px); gap: 5px; place-content: center; user-select: none;
+}
+.grip i { width: 4px; height: 4px; border-radius: 50%; background: var(--muted); display: block; }
+.letter { font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: 1; width: 42px; text-align: center; }
+.gbody { background: none; border: 0; padding: 4px 0; text-align: left; min-width: 0; display: block; width: 100%; }
+.gname { font-weight: 600; font-size: 15px; overflow-wrap: anywhere; }
+.gsub { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); margin-bottom: 2px; }
+.gl { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.gl b { color: var(--fg); font-weight: 600; }
+.gr { text-align: right; font-family: var(--font-mono); min-width: 44px; }
+.gr .rk { font-family: var(--font-display); font-weight: 800; font-size: 34px; line-height: 1; color: var(--accent); }
+.gr .av { font-size: 12.5px; color: var(--muted); }
+.acts2 { display: flex; flex-wrap: wrap; gap: 8px; }
+.paste { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.paste textarea, dialog textarea, #bl-out {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px 10px; color: var(--fg);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; resize: vertical;
+}
+#bl-out { font-family: var(--font-mono); font-size: 12px; }
+.msg { font-size: 13px; margin: 0; overflow-wrap: anywhere; }
+.plist { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.plist ol { list-style: none; margin: 0; padding: 0; width: 100%; }
+.plist li { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); }
+.plist li:first-child { border-top: 0; }
+.plist li.hs { grid-template-columns: 22px minmax(0, 1fr) auto 36px; align-items: center; }
+.swp { width: 36px; height: 36px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); font-size: 18px; line-height: 1; padding: 0; }
+.pn { font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--accent); }
+.pname { font-weight: 600; font-size: 14.5px; overflow-wrap: anywhere; }
+.psub { font-family: var(--font-mono); font-size: 11.5px; color: var(--muted); text-align: right; }
+.rv { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: center; width: 100%; }
+.rvl { font-family: var(--font-display); font-weight: 800; font-size: 32px; text-align: center; }
+select, .pr input[type="number"] { font: inherit; font-size: 14px; padding: 8px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0; max-width: 100%; }
+.pr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pr input[type="number"] { width: 92px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.blist { width: 100%; display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); }
+.brow { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; padding: 9px 12px; border: 0; border-top: 1px solid var(--line); background: none; width: 100%; font: inherit; color: inherit; }
+.brow:first-child { border-top: 0; }
+div.brow { grid-template-columns: minmax(0, 1fr); }
+.brow > .bx { grid-row: 1 / span 2; align-self: start; margin-top: 2px; }
+.brow > .pname, .brow > .psub { grid-column: 2; min-width: 0; }
+div.brow > .pname, div.brow > .psub { grid-column: 1; }
+.brow > .psub:last-child { text-align: left; overflow-wrap: anywhere; }
+div.brow .bx { display: none; }
+button.brow { cursor: pointer; }
+.brow.on { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+.bx { width: 18px; height: 18px; border: 1.5px solid var(--glass-line); border-radius: 4px; display: grid; place-items: center; font-size: 13px; line-height: 1; }
+.brow.on .bx { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.pickx { background: var(--surface); border: 1px solid var(--accent); border-radius: 6px; padding: 5px 10px; font-size: 13px; max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.szrow { display: flex; gap: 12px; align-items: center; width: 100%; }
+.szrow input[type="range"] { flex: 1; min-width: 0; }
+.szrow input[type="number"] { width: 92px; flex: none; }
+select, .szrow input[type="number"] { font: inherit; font-size: 14px; padding: 8px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.rng { width: 100%; }
+.rtrack { position: relative; height: 28px; width: 100%; }
+.rtrack::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 2px; background: var(--line); }
+.rfill { position: absolute; top: 12px; height: 4px; border-radius: 2px; background: var(--accent); }
+.rtrack input[type="range"] { position: absolute; left: 0; top: 0; width: 100%; height: 28px; margin: 0; padding: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; }
+.rtrack input[type="range"]::-webkit-slider-runnable-track { background: transparent; height: 28px; }
+.rtrack input[type="range"]::-moz-range-track { background: transparent; height: 28px; }
+.rtrack input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 22px; height: 22px; margin-top: 3px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; }
+.rtrack input[type="range"]::-moz-range-thumb { pointer-events: auto; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; }
+.datafoot { margin-top: 36px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+#exp { width: 100%; box-sizing: border-box; font-family: var(--font-mono); font-size: 11px; padding: 8px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; resize: vertical; }
+.shrow { display: flex; gap: 8px; margin-bottom: 8px; }
+.shrow input { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 9px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+#upd, #ios { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 50; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; background: var(--fg); color: var(--bg); border-radius: 12px; font-size: 14px; box-shadow: 0 8px 24px rgba(0,0,0,.3); }
+#upd button, #ios button { background: var(--bg); color: var(--fg); border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 600; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+#bf .lbl-t { display: block; margin-bottom: 4px; }
+#bf input[type="text"], #bf input[type="number"], #bf select, #bf textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 10px; color: var(--fg); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+#bf details summary { cursor: pointer; font-size: 14px; color: var(--muted); padding: 4px 0; }
+#bf details > div { margin-top: 8px; }
+.warn { position: absolute; right: 6px; top: 34px; width: 18px; height: 18px; color: var(--warn); }
+#sh-gap { color: var(--warn); }
+.hist h3 { font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; font-weight: 700; }
+.hist .hs { font-family: var(--font-mono); font-size: 12.5px; color: var(--muted); margin: 0 0 8px; }
+.hist ul { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+.hist li { padding: 8px 12px; border-top: 1px solid var(--line); font-size: 13px; overflow-wrap: anywhere; }
+.hist li:first-child { border-top: 0; }
+.hist .hm { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.hist .hn { margin-top: 3px; }
+.lnk { background: none; border: 0; padding: 0; text-align: left; font-size: 14px; color: var(--fg); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 40px; }
+  .pourgrid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .stage { grid-template-columns: minmax(0, 1fr); justify-items: start; }
+}
+</style>
+</head><body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <clipPath id="bclip"><path d="M25 10 L25 30 C25 38 8 40 8 54 L8 108 Q8 114 14 114 L46 114 Q52 114 52 108 L52 54 C52 40 35 38 35 30 L35 10 Z"/></clipPath>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header>
+    <div class="hl"><h1>Neat</h1></div>
+    <div class="hbtns"><button type="button" class="ghost" id="savebtn">Save</button><button type="button" class="ghost" id="expbtn">Copy export</button><button type="button" class="ghost" id="impbtn">Import</button></div>
+  </header>
+  <div id="summary">Loading shelf</div>
+  <p class="left" id="bkp" style="text-align:left;margin:-8px 0 4px"></p>
+  <p class="left" id="savemsg" aria-live="polite" style="text-align:left;margin:0 0 10px"></p>
+  <textarea id="exp" rows="5" readonly hidden aria-label="Export data" style="margin-bottom:12px"></textarea>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button role="tab" id="t-shelf" aria-selected="true" data-view="shelf">Shelf</button>
+    <button role="tab" id="t-pour" aria-selected="false" data-view="pour">Pour</button>
+    <button role="tab" id="t-blind" aria-selected="false" data-view="blind">Blind</button>
+  </nav>
+  <p id="note" hidden></p>
+
+  <section id="v-shelf" aria-labelledby="t-shelf">
+    <div class="tools">
+      <div class="seg" id="fseg" role="radiogroup" aria-label="Filter bottles"></div>
+      <input type="search" id="q" placeholder="Search name, batch, picker" aria-label="Search bottles" autocomplete="off">
+      <div class="acts2" style="flex:none"><button type="button" class="ghost" id="addbtn">Add bottle</button><button type="button" class="ghost" id="shbtn">Shelves</button></div>
+    </div>
+    <div id="grid"></div>
+    <div id="legend" aria-label="Key to bottle symbols"></div>
+  </section>
+
+  <section id="v-pour" aria-labelledby="t-pour" hidden>
+    <div class="pourgrid">
+      <div>
+        <div class="ctl"><label class="lbl-t" for="pgn">Pour size (grams)</label><div class="szrow"><input type="range" id="pg" min="10" max="90" step="1" aria-label="Pour size slider"><input type="number" id="pgn" inputmode="decimal" min="1" max="200" step="0.5"></div><span class="left mono" id="pgml"></span></div>
+        <div class="ctl"><span class="lbl-t">Shelf</span><div class="seg" id="shseg" role="radiogroup" aria-label="Shelf filter"></div></div>
+        <div class="ctl"><span class="lbl-t">Style</span><div class="seg" id="tyseg" role="radiogroup" aria-label="Style filter"></div></div>
+        <label class="chk" for="sealedOk"><input type="checkbox" id="sealedOk"> Include sealed bottles (pouring opens them)</label>
+        <label class="chk" for="blind"><input type="checkbox" id="blind"> Hide the name until I reveal it</label>
+        <p class="left mono" id="poolcount"></p>
+        <button class="go" id="draw" type="button">Pick a bottle</button>
+      </div>
+      <div>
+        <div id="stage" aria-live="polite"></div>
+        <div class="recent" id="recent"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="v-blind" aria-labelledby="t-blind" hidden>
+    <div id="bl"></div>
+  </section>
+
+  <p class="left" style="margin-top:34px">&copy; 2026 Neat. All rights reserved. Your bottles and notes stay on this device. Use Copy export to back them up.</p>
+</div>
+
+<div id="upd" hidden role="status"><span>An update is ready.</span><button type="button" id="upd-go">Refresh</button></div>
+<div id="ios" hidden role="note"><span>Install Neat: tap the Share button, then Add to Home Screen.</span><button type="button" id="ios-x" aria-label="Dismiss">&times;</button></div>
+
+<dialog id="bform" aria-labelledby="bf-title">
+  <form class="sh" id="bf" autocomplete="off">
+    <div class="sh-head"><h2 id="bf-title">Add bottle</h2><button type="button" class="xbtn" id="bf-close" aria-label="Close">&times;</button></div>
+    <div><label class="lbl-t" for="bf-name">Name</label><input type="text" id="bf-name" list="bf-names" autocomplete="off" autocapitalize="words"><datalist id="bf-names"></datalist><p class="left" id="bf-auto" style="margin-top:4px"></p></div>
+    <div class="two"><div><label class="lbl-t" for="bf-type">Type</label><select id="bf-type"></select></div><div><label class="lbl-t" for="bf-status">Status</label><select id="bf-status"><option>Sealed</option><option>Open</option></select></div></div>
+    <div class="two"><div><label class="lbl-t" for="bf-proof">Proof</label><input type="number" id="bf-proof" inputmode="decimal" step="0.1" min="0"></div><div><label class="lbl-t" for="bf-ml">Size (mL)</label><input type="number" id="bf-ml" inputmode="numeric" min="0" placeholder="750"></div></div>
+    <div class="two"><div><label class="lbl-t" for="bf-ay">Age (years)</label><input type="number" id="bf-ay" inputmode="numeric" min="0" step="1"></div><div><label class="lbl-t" for="bf-am">Age (months)</label><input type="number" id="bf-am" inputmode="numeric" min="0" max="11" step="1"></div></div>
+    <label class="chk" for="bf-nas"><input type="checkbox" id="bf-nas"> No age statement (NAS). Leave age blank if you just don't know it yet.</label>
+    <div><label class="lbl-t" for="bf-batch">Batch or barrel</label><input type="text" id="bf-batch"></div>
+    <div><label class="lbl-t" for="bf-src">Pick or store</label><input type="text" id="bf-src"></div>
+    <div class="two"><div><label class="lbl-t" for="bf-shelf">Shelf</label><select id="bf-shelf"></select></div><div><label class="lbl-t" for="bf-fill">Fill level (%)</label><input type="number" id="bf-fill" inputmode="numeric" min="0" max="100" step="1"></div></div>
+    <div><span class="lbl-t">Styles (filled in from what you type, change them if wrong)</span><div class="seg" id="bfsty" role="group" aria-label="Styles"></div></div>
+    <div><label class="lbl-t" for="bf-notes">Notes</label><textarea id="bf-notes" rows="2"></textarea></div>
+    <details><summary>More details</summary><div><label class="lbl-t" for="bf-price">Price paid ($)</label><input type="number" id="bf-price" inputmode="decimal" step="0.01" min="0"></div></details>
+    <div id="bf-qtyrow"><label class="lbl-t" for="bf-qty">How many identical bottles</label><input type="number" id="bf-qty" inputmode="numeric" min="1" max="24" step="1" value="1"><span class="left">Each one becomes its own tile, so you can open and track them separately.</span></div>
+    <p class="msg" id="bf-msg"></p>
+    <div class="acts2"><button type="submit" class="go" id="bf-save">Save bottle</button><button type="button" class="ghost" id="bf-dup" hidden>Duplicate bottle</button><button type="button" class="ghost" id="bf-del" hidden>Remove bottle</button></div>
+  </form>
+</dialog>
+
+<dialog id="shdlg" aria-labelledby="shd-title">
+  <div class="sh">
+    <div class="sh-head"><h2 id="shd-title">Shelves</h2><button type="button" class="xbtn" id="shd-close" aria-label="Close">&times;</button></div>
+    <p class="left" style="margin:0">Name the shelves, cabinets or spots where you keep bottles. Renaming moves the bottles with it. Removing a shelf leaves its bottles unshelved.</p>
+    <div id="shd-list"></div>
+    <div class="acts2"><button type="button" class="ghost" id="shd-add">Add shelf</button></div>
+    <p class="msg" id="shd-msg"></p>
+    <div class="acts2"><button type="button" class="go" id="shd-save">Save shelves</button></div>
+  </div>
+</dialog>
+
+<dialog id="impdlg" aria-labelledby="imp-title">
+  <div class="sh">
+    <div class="sh-head"><h2 id="imp-title">Import</h2><button type="button" class="xbtn" id="imp-close" aria-label="Close">&times;</button></div>
+    <p class="left" style="margin:0">Paste a Copy export here, or pick the file. This replaces your shelf, pours and blinds with what is in the export.</p>
+    <textarea id="imp-txt" rows="5" placeholder="Paste export text" aria-label="Export text"></textarea>
+    <div><label class="lbl-t" for="imp-file">Or choose a file</label><input type="file" id="imp-file" accept=".json,.txt,application/json,text/plain"></div>
+    <p class="msg" id="imp-msg" aria-live="polite"></p>
+    <div class="acts2"><button type="button" class="go" id="imp-go" hidden>Replace everything with this</button><button type="button" class="ghost" id="imp-undo" hidden>Undo last import</button></div>
+  </div>
+</dialog>
+
+<dialog id="gsheet" aria-labelledby="g-title">
+  <div class="sh">
+    <div class="sh-head"><h2 id="g-title"></h2><button type="button" class="xbtn" id="g-close" aria-label="Close">&times;</button></div>
+    <p class="left" id="g-sub"></p>
+    <div><label class="lbl-t" for="gn">Nose</label><textarea id="gn" rows="2"></textarea></div>
+    <div><div class="fillrow"><label for="gns" class="lbl-t">Nose score</label><output id="gnsv" for="gns"></output></div><input type="range" id="gns" min="0" max="10" step="0.1"></div>
+    <div><label class="lbl-t" for="gp">Palate</label><textarea id="gp" rows="2"></textarea></div>
+    <div><div class="fillrow"><label for="gps" class="lbl-t">Palate score</label><output id="gpsv" for="gps"></output></div><input type="range" id="gps" min="0" max="10" step="0.1"></div>
+    <div><label class="lbl-t" for="gf">Finish</label><textarea id="gf" rows="2"></textarea></div>
+    <div><div class="fillrow"><label for="gfs" class="lbl-t">Finish score</label><output id="gfsv" for="gfs"></output></div><input type="range" id="gfs" min="0" max="10" step="0.1"></div>
+    <div class="fillrow"><span class="lbl-t">Average /10</span><output id="gavg"></output></div>
+  </div>
+</dialog>
+
+<dialog id="sheet" aria-labelledby="sh-title">
+  <div class="sh">
+    <div class="sh-head"><h2 id="sh-title"></h2><button type="button" class="xbtn" id="sh-close" aria-label="Close">&times;</button></div>
+    <div class="sh-main"><div id="sh-bottle"></div><dl id="sh-info"></dl></div>
+    <div>
+      <div class="fillrow"><label for="fill" class="lbl-t">Fill level</label><output id="fillv" for="fill"></output></div>
+      <input type="range" id="fill" min="0" max="100" step="1">
+      <div class="seg" id="chips" style="margin-top:6px"></div>
+    </div>
+    <div id="sh-fin" hidden>
+      <span class="lbl-t">Final verdict</span>
+      <div class="seg" id="finseg" style="margin-top:6px"></div>
+      <input type="text" id="fin-note" maxlength="200" placeholder="One line on why (optional)" style="margin-top:6px;width:100%">
+    </div>
+    <div class="ctl" style="margin-bottom:0"><label class="lbl-t" for="sh-rate">Your rating (0 to 10, optional)</label><input type="number" id="sh-rate" min="0" max="10" step="0.1" inputmode="decimal" placeholder="Used only until you have blind scores" style="width:100%;box-sizing:border-box;font:inherit;font-size:15px;padding:9px 10px;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:6px"><span class="left" id="sh-ravg"></span></div>
+    <div><span class="lbl-t">Status</span><div class="seg" id="stseg" role="radiogroup" aria-label="Bottle status" style="margin-top:6px"></div></div>
+    <div><span class="lbl-t">Styles</span><div class="seg" id="tgseg" aria-label="Bottle styles" style="margin-top:6px"></div></div>
+    <div class="ctl"><label class="lbl-t" for="shg">Pour size (grams)</label>
+      <div class="szrow"><input type="range" id="shs" min="5" max="90" step="1" aria-label="Pour size slider"><input type="number" id="shg" inputmode="decimal" min="1" max="200" step="0.5"></div>
+      <div class="seg" id="shchips" style="margin-top:6px"></div>
+      <span class="left mono" id="shml"></span></div>
+    <button type="button" class="go" id="sh-pour"></button>
+    <button type="button" class="ghost" id="sh-undo" hidden>Undo last pour</button>
+    <p class="left" id="sh-left"></p>
+    <div id="sh-hist"></div>
+    <p class="msg" id="sh-gap" hidden></p>
+    <div class="acts2"><button type="button" class="ghost" id="sh-edit">Edit details</button><button type="button" class="ghost" id="sh-dup">Duplicate bottle</button></div>
+  </div>
+</dialog>
+
+<script>
+/* name, type, batch/barrel, proof, age, status, source/picker, mL (0 = 750 assumed), shelf, notes */
+var ROWS = [];
+
+var BASE = ROWS.map(function (r, i) {
+  return { id: "b" + String(i + 1).padStart(2, "0"), name: r[0], type: r[1], batch: r[2], proof: r[3], age: r[4], status: r[5], src: r[6], ml: r[7], shelf: r[8], notes: r[9], price: "", added: "" };
+});
+var B = BASE.slice(), byId = {}, ALL = BASE.slice(); B.forEach(function (b) { byId[b.id] = b; });
+
+var $ = function (s) { return document.querySelector(s); };
+var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+var r1 = function (n) { return Math.round(n * 10) / 10; };
+
+var S = { levels: {}, status: {}, pours: [], pourG: 42, shG: 42, blindG: 18, aMin: null, aMax: null, aNas: false, bSealed: false, filter: "all", q: "", view: "shelf", pick: null, pShelf: "any", pStyle: "any", sel: null,
+  sessions: [], bN: 4, bType: "any", bStyles: [], bMode: "random", bPicks: [], bSpread: null, tags: {}, added: [], edits: {}, removed: [], bSort: "proof", bDir: 1, bView: null, bMsg: "", bPaste: "", confirm: null, gsel: null,
+  bMin: null, bMax: null, bPre: "any", revealing: false, rv: {} };
+
+var stat = function (id) { return S.status[id] || byId[id].status || "Unset"; };
+var lvl = function (id) { return (id in S.levels) ? S.levels[id] : (stat(id) === "Open" ? 50 : 100); };
+var isEst = function (id) { return !(id in S.levels) && stat(id) === "Open"; };
+var mlOf = function (id) { return byId[id].ml || 750; };
+S.fin = {}; S.rate = {}; S.lastExport = null; var lastPour = null;
+S.shelves = ["Shelf 1", "Shelf 2", "Shelf 3"];
+function shelfOrder() { var o = S.shelves.slice(); B.forEach(function (b) { if (b.shelf && o.indexOf(b.shelf) < 0) o.push(b.shelf); }); return o; }
+function shelfOpts() { return [["any", "Any"]].concat(shelfOrder().map(function (x) { return [x, esc(x)]; })); }
+var perPct = function (id, g) { return ((g == null ? S.pourG : g) / 0.94) / mlOf(id) * 100; };
+var styleOf = function (b) { return /Wheated/.test(b.type) ? "Wheated" : b.type === "Rye" ? "Rye" : b.type === "Blend" ? "Blend" : "Bourbon"; };
+var fmtPct = function (id) { return (isEst(id) ? "~" : "") + Math.round(lvl(id)) + "%"; };
+
+/* ---------- bottle drawing ---------- */
+var BODY = "M25 10 L25 30 C25 38 8 40 8 54 L8 108 Q8 114 14 114 L46 114 Q52 114 52 108 L52 54 C52 40 35 38 35 30 L35 10 Z";
+function bottleTone(b) {
+  if (!b) return { tone: "", pick: false, band: false };
+  var st = stylesOf(b);
+  var tone = (b.type === "Rye" ? "ty-rye" : /Wheated/.test(b.type) ? "ty-wheat" : "") + (st.indexOf("Barrel proof") > -1 ? " bp" : "");
+  return { tone: tone.trim(), pick: st.indexOf("Single barrel / pick") > -1, band: st.indexOf("Double oaked / toasted") > -1 || st.indexOf("Cask finished") > -1 };
+}
+function bottle(p, sealed, hide, b) {
+  var bt = hide ? { tone: "", pick: false, band: false } : bottleTone(b);
+  var y = 114 - 84 * (Math.max(0, Math.min(100, p)) / 100);
+  var liquid = hide ? "" : '<rect class="liq" x="0" y="' + y + '" width="60" height="120"/><rect class="meniscus" x="0" y="' + y + '" width="60" height="1.6"/>';
+  var inner = hide
+    ? '<text class="q" x="30" y="83" text-anchor="middle">?</text>'
+    : '<rect class="lbl" x="17" y="70" width="26" height="2"/><rect class="lbl" x="17" y="76" width="18" height="2"/>' + (bt.pick ? '<circle class="mark" cx="39" cy="82.5" r="2.4"/>' : "") + (bt.band ? '<rect class="band" x="13" y="87" width="34" height="3"/>' : "");
+  return '<svg viewBox="0 0 60 120"' + (bt.tone ? ' class="' + bt.tone + '"' : "") + ' aria-hidden="true" focusable="false"><path class="glass" d="' + BODY + '"/><g clip-path="url(#bclip)">' + liquid + '</g><path class="outline" d="' + BODY + '"/><rect class="label" x="13" y="62" width="34" height="30" rx="2"/>' + inner + '<rect class="cap' + (sealed ? " sealed" : "") + '" x="22" y="1" width="16" height="10" rx="2"/>' + (sealed ? '<path class="wax" d="M22 9 L38 9 L36 15 L24 15 Z"/>' : "") + '</svg>';
+}
+
+/* ---------- persistence ---------- */
+var db = null;
+var pending = { fills: false, pours: false, blinds: false, bottles: false };
+var busy = { fills: false, pours: false, blinds: false, bottles: false };
+var again = { fills: false, pours: false, blinds: false, bottles: false };
+var timers = {};
+function lsGet(k) { try { var v = localStorage.getItem("neat-" + k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem("neat-" + k, JSON.stringify(v)); } catch (e) {} }
+function setNote(t) { var n = $("#note"); n.textContent = t || ""; n.hidden = !t; }
+function schedule(kind) {
+  pending[kind] = true;
+  clearTimeout(timers[kind]);
+  timers[kind] = setTimeout(function () { flush(kind); }, kind === "pours" ? 0 : 450);
+}
+var inflight = {};
+var KINDS = ["fills", "pours", "blinds", "bottles"];
+function bodyOf(kind) {
+  return kind === "fills" ? { levels: S.levels, status: S.status, pourG: S.pourG, blindG: S.blindG, tags: S.tags, fin: S.fin, rate: S.rate, lastExport: S.lastExport, shelves: S.shelves }
+    : kind === "pours" ? { log: S.pours.slice(-1000) }
+    : kind === "bottles" ? { added: S.added, edits: S.edits, removed: S.removed }
+    : { sessions: S.sessions.slice(-300) };
+}
+function flush(kind) {
+  if (busy[kind]) { again[kind] = true; return inflight[kind]; }
+  busy[kind] = true;
+  var loop = function () {
+    again[kind] = false;
+    var body = bodyOf(kind);
+    lsSet(kind, body);
+    var p = db ? db.doc("shelf/" + kind).set(body) : Promise.resolve();
+    return p.then(function () { if (again[kind]) return loop(); });
+  };
+  inflight[kind] = loop().then(function () {
+    pending[kind] = false;
+    setNote("");
+    return true;
+  }, function (e) {
+    setNote("Couldn't save (" + ((e && e.code) || "error") + "). Your last change may not be kept.");
+    return false;
+  }).then(function (ok) { busy[kind] = false; return ok; });
+  return inflight[kind];
+}
+function saveAll() {
+  KINDS.forEach(function (k) { clearTimeout(timers[k]); });
+  var m = $("#savemsg"); if (m) m.textContent = "Saving...";
+  Promise.all(KINDS.map(function (k) { return flush(k); })).then(function (rs) {
+    var ok = rs.every(Boolean), t = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    if (m) m.textContent = ok ? "Saved at " + t + (db ? "." : " on this device only.") : "Couldn't save everything. Tap Copy export data so you don't lose anything.";
+  });
+}
+function exportText() {
+  var catalog = ALL.map(function (b) {
+    var st = stat(b.id), open = st === "Open";
+    return { id: b.id, name: b.name, type: b.type, styles: stylesOf(b), batch: b.batch, proof: b.proof === "" ? null : b.proof, age: b.age, ageYears: b.ageY,
+      status: st, fillPct: open ? Math.round(lvl(b.id)) : st === "Sealed" ? 100 : null, fillIsEstimate: open && isEst(b.id),
+      mlLeft: open ? Math.round(lvl(b.id) / 100 * mlOf(b.id)) : st === "Sealed" ? mlOf(b.id) : null, sizeMl: mlOf(b.id),
+      shelf: b.shelf, pick: b.src, notes: b.notes, missing: gaps(b), price: b.price === "" ? null : b.price, added: b.added || null, removed: S.removed.indexOf(b.id) > -1, rating: (function () { var r = ratingOf(b.id); return { shown: r ? r.v : null, basis: r ? r.kind : null, blinds: r ? r.n : 0, manual: typeof S.rate[b.id] === "number" ? S.rate[b.id] : null }; })(), finished: S.fin[b.id] ? { date: S.fin[b.id].date || null, verdict: S.fin[b.id].verdict || "", note: S.fin[b.id].note || "" } : null };
+  });
+  return JSON.stringify({ pourshelf: "backup", saved: new Date().toISOString(), catalog: catalog, fills: bodyOf("fills"), pours: bodyOf("pours"), blinds: bodyOf("blinds"), bottles: bodyOf("bottles") });
+}
+function applyFills(d) {
+  if (!d) return;
+  S.levels = Object.assign({}, d.levels || {});
+  S.status = Object.assign({}, d.status || {});
+  if (d.blindG) { S.blindG = d.blindG; if (d.pourG) S.pourG = d.pourG; }
+  else if (d.pourG) { S.blindG = d.pourG; S.pourG = 42; }
+  S.fin = Object.assign({}, d.fin || {});
+  S.rate = Object.assign({}, d.rate || {});
+  if (d.lastExport) S.lastExport = d.lastExport;
+  if (Array.isArray(d.shelves) && d.shelves.length) S.shelves = d.shelves.slice();
+  S.tags = Object.assign({}, d.tags || {});
+  Object.keys(S.tags).forEach(function (k) { S.tags[k] = (S.tags[k] || []).map(function (x) { return x === "Finished" ? "Double oaked / toasted" : x; }); });
+}
+function applyPours(d) { S.pours = d && Array.isArray(d.log) ? d.log.slice() : []; }
+function applyBlinds(d) { S.sessions = d && Array.isArray(d.sessions) ? JSON.parse(JSON.stringify(d.sessions)) : []; }
+function rebuildB() {
+  var ed = S.edits || {}, rm = S.removed || [];
+  ALL = BASE.concat(S.added || []).map(function (o) {
+    var b = Object.assign({}, o, ed[o.id] || {});
+    b.ageY = parseAge(b.age);
+    return b;
+  });
+  byId = {}; ALL.forEach(function (b) { byId[b.id] = b; });
+  B = ALL.filter(function (b) { return rm.indexOf(b.id) < 0; });
+  calcBounds();
+}
+function applyBottles(d) {
+  S.added = d && Array.isArray(d.added) ? JSON.parse(JSON.stringify(d.added)) : [];
+  S.edits = d && d.edits && typeof d.edits === "object" ? JSON.parse(JSON.stringify(d.edits)) : {};
+  S.removed = d && Array.isArray(d.removed) ? d.removed.slice() : [];
+  rebuildB();
+}
+rebuildB();
+
+/* ---------- shelf view ---------- */
+var FILTERS = [["all", "All"], ["open", "Open"], ["sealed", "Sealed"], ["low", "Running low"], ["gaps", "Needs info"], ["finished", "Finished"]];
+function filterOpts() { var n = B.filter(function (b) { return gaps(b).length; }).length; var nf = B.filter(function (b) { return stat(b.id) === "Finished"; }).length; return FILTERS.filter(function (f) { return f[0] !== "finished" || nf; }).map(function (f) { return f[0] === "gaps" ? [f[0], "Needs info (" + n + ")"] : f[0] === "finished" ? [f[0], "Finished (" + nf + ")"] : f; }); }
+function segHTML(opts, cur) {
+  return opts.map(function (o) { return '<button type="button" role="radio" aria-checked="' + (o[0] === cur) + '" data-v="' + o[0] + '" class="' + (o[0] === cur ? "on" : "") + '">' + o[1] + "</button>"; }).join("");
+}
+function visible(b) {
+  var s = stat(b.id), p = lvl(b.id);
+  if (S.filter === "finished") { if (s !== "Finished") return false; }
+  else if (s === "Finished") return false;
+  if (S.filter === "open" && s !== "Open") return false;
+  if (S.filter === "sealed" && s !== "Sealed") return false;
+  if (S.filter === "low" && !(s === "Open" && p <= 25)) return false;
+  if (S.filter === "gaps" && !gaps(b).length) return false;
+  if (S.q) {
+    var h = (b.name + " " + b.type + " " + b.batch + " " + b.src + " " + b.notes + " " + b.shelf).toLowerCase();
+    if (!S.q.toLowerCase().split(/\s+/).every(function (w) { return h.indexOf(w) > -1; })) return false;
+  }
+  return true;
+}
+var ICO = {
+  "Rye": ["Rye", '<path d="M3 13 C3 7 7 3 13 3 C13 9 9 13 3 13 Z M3 13 L9 7"/>'],
+  "Wheated": ["Wheated", '<path d="M8 14 V4 M8 7 C6 7 5 6 5 4 C7 4 8 5 8 7 M8 7 C10 7 11 6 11 4 C9 4 8 5 8 7 M8 10.5 C6 10.5 5 9.5 5 7.5 C7 7.5 8 8.5 8 10.5 M8 10.5 C10 10.5 11 9.5 11 7.5 C9 7.5 8 8.5 8 10.5 M8 4.5 C7 3.5 7 2 8 1 C9 2 9 3.5 8 4.5"/>'],
+  "Single barrel / pick": ["Single barrel or pick", '<path d="M4 3 H12 C13.5 6 13.5 10 12 13 H4 C2.5 10 2.5 6 4 3 Z M3.1 6.2 H12.9 M3.1 9.8 H12.9"/>'],
+  "Double oaked / toasted": ["Double oaked or toasted", '<path d="M5 1.5 H11 C11.8 3.5 11.8 5.5 11 7.5 H5 C4.2 5.5 4.2 3.5 5 1.5 Z M5 8.5 H11 C11.8 10.5 11.8 12.5 11 14.5 H5 C4.2 12.5 4.2 10.5 5 8.5 Z"/>'],
+  "Cask finished": ["Cask finished", '<path d="M8 2 C8 2 4 7 4 10 A4 4 0 0 0 12 10 C12 7 8 2 8 2 Z"/>'],
+  "Barrel proof": ["Barrel proof", '<rect x="1.5" y="3.5" width="13" height="9" rx="2"/><text x="8" y="10.4" font-size="6.5" text-anchor="middle" font-weight="700" fill="currentColor" stroke="none" font-family="monospace">BP</text>']
+};
+function iconKeys(b) {
+  var k = [], st = stylesOf(b);
+  if (b.type === "Rye") k.push("Rye");
+  if (st.indexOf("Wheated") > -1) k.push("Wheated");
+  ["Single barrel / pick", "Double oaked / toasted", "Cask finished", "Barrel proof"].forEach(function (x) { if (st.indexOf(x) > -1) k.push(x); });
+  return k;
+}
+function iconsHTML(b, extra) {
+  return '<span class="ic" aria-hidden="true">' + (extra || "") + iconKeys(b).map(function (k) { return '<svg class="ico" viewBox="0 0 16 16"><title>' + ICO[k][0] + "</title>" + ICO[k][1] + "</svg>"; }).join("") + "</span>";
+}
+(function buildLegend() {
+  var el = document.getElementById("legend"); if (!el) return;
+  var ic = function (k, t) { return '<span class="lg"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true">' + ICO[k][1] + "</svg>" + t + "</span>"; };
+  var sw = function (c, t) { return '<span class="lg"><i class="sw" style="background:' + c + '"></i>' + t + "</span>"; };
+  el.innerHTML = '<div class="lgrow">' + ic("Rye", "Rye") + ic("Wheated", "Wheated") + ic("Single barrel / pick", "Single barrel / pick") + ic("Double oaked / toasted", "Double oaked") + ic("Cask finished", "Cask finished") + ic("Barrel proof", "Barrel proof") + '<span class="lg"><span class="bdg seal">S</span>Sealed</span>' + "</div>" +
+    '<div class="lgrow">' + sw("#3E6B4A", "Green label: rye") + sw("#7A2A32", "Burgundy label: wheated") + sw("#8A4210", "Dark liquid: barrel proof") +
+    '<span class="lg"><i class="sw lab"><b class="dot"></b></i>Dot: single barrel / pick</span><span class="lg"><i class="sw lab"><b class="bar"></b></i>Stripe: double oaked / finished</span></div>' +
+    '<div class="lgrow"><span class="lg"><span style="color:var(--accent)">&#9733;</span>Blind average</span><span class="lg"><span>&#9734;</span>Your own rating</span><span class="lg">Corners: proof, age (top) | rating, fill (bottom)</span></div>';
+})();
+function ratingOf(id) {
+  var sc = histOf(id).map(function (x) { return x.avg; }).filter(function (x) { return typeof x === "number"; });
+  if (sc.length) return { v: r1(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length), kind: "blind", n: sc.length };
+  if (typeof S.rate[id] === "number") return { v: S.rate[id], kind: "manual", n: 0 };
+  return null;
+}
+function shortAge(b) {
+  if (isNAS(b)) return "NAS";
+  if (b.ageY == null) return "";
+  var y = Math.floor(b.ageY + 1e-9), m = Math.round((b.ageY - y) * 12);
+  return y + "y" + (m ? m + "m" : "");
+}
+function statusBadge(s) {
+  return s === "Sealed" ? '<span class="bdg seal" title="Sealed">S</span>' : s === "Finished" ? '<span class="bdg" title="Finished">F</span>' : s === "Unset" ? '<span class="bdg" title="No status">?</span>' : "";
+}
+function tileHTML(b) {
+  var s = stat(b.id), p = lvl(b.id);
+  var rt = ratingOf(b.id), rtxt = rt ? (rt.kind === "blind" ? "&#9733; " : "&#9734; ") + rt.v.toFixed(1) : "";
+  var m = b.notes.match(/Qty:\s*(\d+)/), q = m ? Number(m[1]) : 1;
+  var low = s === "Open" && p <= 20, gp = gaps(b);
+  return '<button type="button" class="tile" data-id="' + b.id + '" aria-label="' + esc(b.name) + ", " + s.toLowerCase() + ", " + fmtPct(b.id) + ' full' + (rt ? ", rating " + rt.v.toFixed(1) + (rt.kind === "blind" ? " from blinds" : "") : "") + (iconKeys(b).length ? ", " + iconKeys(b).map(function (k) { return ICO[k][0]; }).join(", ") : "") + (gp.length ? ", missing " + gp.join(" and ") : "") + '">' +
+    '<span class="c tl">' + (b.proof ? b.proof + "&deg;" : "") + '</span><span class="c tr">' + esc(shortAge(b)) + "</span>" +
+    (gp.length ? '<svg class="warn" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5 L18.5 17.5 H1.5 Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8 V12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="10" cy="14.7" r="1.1" fill="currentColor"/></svg>' : "") +
+    '<div class="bt">' + bottle(p, s === "Sealed", false, b) + "</div>" + iconsHTML(b, statusBadge(s) + (q > 1 ? '<span class="qtyc">&times;' + q + "</span>" : "")) +
+    '<span class="nm">' + esc(b.name) + "</span>" +
+    '<span class="meta"><span class="rt' + (rt && rt.kind === "manual" ? " man" : "") + '">' + rtxt + '</span><span class="pc' + (low ? " low" : "") + '">' + fmtPct(b.id) + "</span></span></button>";
+}
+function paintBackup() {
+  var el = $("#bkp"); if (!el) return;
+  var last = S.lastExport ? new Date(S.lastExport) : null, ok = last && !isNaN(last);
+  var since = S.sessions.filter(function (x) { return x.revealed && (!ok || new Date(x.date) > last); }).length;
+  var days = ok ? Math.floor((Date.now() - last.getTime()) / 86400000) : null;
+  var when = !ok ? "never" : days <= 0 ? "today" : days === 1 ? "1 day ago" : days + " days ago";
+  el.textContent = "Last backup: " + when + (since ? " | " + since + (since === 1 ? " new blind" : " new blinds") + " since" : "");
+  var warn = (!ok && (since || S.pours.length)) || (ok && days > 14) || since >= 3;
+  el.style.color = warn ? "var(--warn)" : "";
+}
+function renderSummary() {
+  var open = 0, sealed = 0, low = 0, fin = 0;
+  B.forEach(function (b) { var s = stat(b.id); if (s === "Open") { open++; if (lvl(b.id) <= 20) low++; } else if (s === "Sealed") sealed++; else if (s === "Finished") fin++; });
+  paintBackup();
+  $("#summary").textContent = B.length + " bottles  |  " + open + " open  |  " + sealed + " sealed" + (fin ? "  |  " + fin + " finished" : "") + (low ? "  |  " + low + " running low" : "");
+}
+function renderGrid() {
+  var out = "";
+  shelfOrder().concat([""]).forEach(function (sh) {
+    var list = B.filter(function (b) { return b.shelf === sh && visible(b); });
+    if (!list.length) return;
+    out += '<div class="shelf-h"><h2>' + (sh || "Not shelved yet") + '</h2><span class="ct">' + list.length + '</span></div><div class="shelf">' + list.map(tileHTML).join("") + "</div>";
+  });
+  var bulk = "";
+  if (S.filter === "gaps") {
+    var na = B.filter(ageGap).length, armed = S.nasAt && Date.now() - S.nasAt < 6000;
+    if (na) bulk = '<div class="acts2" style="margin-bottom:14px"><button type="button" class="ghost" id="nasbtn">' + (armed ? "Tap again to mark " + na + " bottles as NAS" : "Mark all missing ages as NAS (" + na + ")") + "</button></div>";
+  }
+  $("#grid").innerHTML = bulk + (out || (B.length ? '<p class="empty">No bottles match.</p>' : '<div class="plist" style="margin:8px 0 20px;box-sizing:border-box"><h2 style="font-size:26px">Your shelf is empty</h2><p class="left" style="margin:0">Add the bottles you own and Neat tracks fill levels, picks a random pour and runs blind tastings. Everything stays on this device.</p><div class="acts2"><button type="button" class="go" id="w-add">Add your first bottle</button><button type="button" class="ghost" id="w-imp">Import a backup</button></div></div>'));
+  $("#fseg").innerHTML = segHTML(filterOpts(), S.filter);
+  renderSummary();
+}
+function refreshTile(id) {
+  var el = document.querySelector('.tile[data-id="' + id + '"]');
+  if (el) el.outerHTML = tileHTML(byId[id]);
+  renderSummary();
+}
+
+/* ---------- sheet ---------- */
+var CHIPS = [["100", "Full"], ["75", "75%"], ["50", "Half"], ["25", "25%"], ["10", "Splash"], ["0", "Empty"]];
+var SHC = [14, 18, 21, 28, 42];
+function paintShSize() {
+  var g = S.shG, a = $("#shs"), n = $("#shg");
+  if (a && document.activeElement !== a) a.value = Math.max(5, Math.min(90, g));
+  if (n && document.activeElement !== n) n.value = g;
+  $("#shml").textContent = mlText(g);
+  $("#shchips").innerHTML = SHC.map(function (c) { return '<button type="button" data-shg="' + c + '" aria-pressed="' + (c === g) + '">' + c + " g</button>"; }).join("");
+  $("#sh-pour").textContent = "Log a " + g + " g pour";
+}
+function setShG(v) {
+  if (!isFinite(v) || v < 1 || v > 200) { paintShSize(); return; }
+  S.shG = r1(v); paintShSize(); paintSheetLeft();
+}
+function histOf(id) {
+  var out = [];
+  S.sessions.forEach(function (s) {
+    if (!s.revealed) return;
+    s.glasses.forEach(function (g) {
+      if (g.id !== id) return;
+      out.push({ date: s.date, avg: avgOf(g), ns: g.ns, ps: g.ps, fs: g.fs, rank: s.ranked ? s.order.indexOf(g.L) + 1 : null, of: s.glasses.length, fill: s.fills && typeof s.fills[id] === "number" ? s.fills[id] : null, nose: g.nose, palate: g.palate, finish: g.finish });
+    });
+  });
+  out.sort(function (a, b) { return a.date < b.date ? 1 : -1; });
+  return out;
+}
+var VERDICTS = ["Buy again", "Maybe", "Skip"];
+function paintFin(id) {
+  var box = $("#sh-fin"), f = S.fin[id], on = stat(id) === "Finished";
+  box.hidden = !on; if (!on) return;
+  f = S.fin[id] = f || { date: new Date().toISOString(), verdict: "", note: "" };
+  $("#finseg").innerHTML = VERDICTS.map(function (v) { return '<button type="button" data-fv="' + v + '" aria-pressed="' + (f.verdict === v) + '">' + v + "</button>"; }).join("");
+  var n = $("#fin-note"); if (document.activeElement !== n) n.value = f.note || "";
+}
+function paintRate(id) {
+  var r = ratingOf(id), inp = $("#sh-rate");
+  if (document.activeElement !== inp) inp.value = typeof S.rate[id] === "number" ? S.rate[id] : "";
+  $("#sh-ravg").textContent = r && r.kind === "blind" ? "Showing your blind average: " + r.v.toFixed(1) + " over " + r.n + (r.n === 1 ? " blind." : " blinds.") : r ? "Showing your own rating." : "No rating yet.";
+}
+function paintHist(id) {
+  var el = $("#sh-hist"), h = histOf(id);
+  if (!h.length) { el.innerHTML = ""; return; }
+  var sc = h.map(function (x) { return x.avg; }).filter(function (x) { return typeof x === "number"; });
+  var avg = sc.length ? r1(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) : null;
+  var f = function (v) { return typeof v === "number" ? v.toFixed(1) : "-"; };
+  el.innerHTML = '<div class="hist"><h3>Blind history</h3><p class="hs">' + h.length + (h.length === 1 ? " blind" : " blinds") + (avg != null ? " | avg " + avg.toFixed(1) + " | best " + Math.max.apply(null, sc).toFixed(1) + " | worst " + Math.min.apply(null, sc).toFixed(1) : "") + "</p><ul>" +
+    h.map(function (x) {
+      var d = new Date(x.date), ds = isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+      var notes = [x.nose && "Nose: " + x.nose, x.palate && "Palate: " + x.palate, x.finish && "Finish: " + x.finish].filter(Boolean).join(" ");
+      return "<li><div><strong>" + esc(ds) + "</strong> &nbsp;" + (x.avg != null ? f(x.avg) + " avg" : "no score") + (x.rank ? " | #" + x.rank + " of " + x.of : "") + "</div>" +
+        '<div class="hm">N ' + f(x.ns) + " | P " + f(x.ps) + " | F " + f(x.fs) + (x.fill != null ? " | bottle " + Math.round(x.fill) + "% full" : "") + "</div>" +
+        (notes ? '<div class="hn">' + esc(notes) + "</div>" : "") + "</li>";
+    }).join("") + "</ul></div>";
+}
+function paintSheet() {
+  var id = S.sel, b = byId[id], s = stat(id), p = lvl(id);
+  $("#sh-title").textContent = b.name;
+  var gl = $("#sh-gap"), gp2 = gaps(b);
+  gl.hidden = !gp2.length; gl.textContent = gp2.length ? "Missing: " + gp2.join(", ") + ". Tap Edit details to fill it in." : "";
+  $("#sh-bottle").innerHTML = bottle(p, s === "Sealed", false, b);
+  var rows = [["Type", b.type + (b.proof ? "  |  " + b.proof + "°" : "") + (b.age ? "  |  " + b.age : "")], ["Batch", b.batch], ["Pick", b.src], ["Shelf", b.shelf || "Not shelved yet"], ["Size", (b.ml || 750) + " mL" + (b.ml ? "" : " (assumed)")], ["Notes", b.notes]];
+  $("#sh-info").innerHTML = rows.filter(function (r) { return r[1]; }).map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("");
+  $("#fill").value = Math.round(p);
+  $("#fillv").textContent = fmtPct(id);
+  $("#chips").innerHTML = CHIPS.map(function (c) { return '<button type="button" data-fill="' + c[0] + '">' + c[1] + "</button>"; }).join("");
+  $("#stseg").innerHTML = segHTML([["Sealed", "Sealed"], ["Open", "Open"], ["Finished", "Finished"]], s);
+  var mine = stylesOf(b);
+  $("#tgseg").innerHTML = STYLES.map(function (x) { return '<button type="button" aria-pressed="' + (mine.indexOf(x) > -1) + '" data-v="' + esc(x) + '">' + esc(x) + "</button>"; }).join("");
+  paintShSize();
+  paintHist(id);
+  paintRate(id);
+  $("#sh-undo").hidden = !(lastPour && lastPour.id === id);
+  paintFin(id);
+  $("#sh-pour").disabled = p <= 0;
+  var per = (S.shG / 0.94);
+  var n = Math.floor((p / 100 * mlOf(id)) / per);
+  $("#sh-left").textContent = (s === "Sealed" ? "A full bottle holds about " : "About ") + n + " pours at " + S.shG + " g" + (s === "Sealed" ? "." : " left.") + (isEst(id) ? " Fill level is an estimate until you set it." : "");
+}
+function setLevel(id, v) {
+  S.levels[id] = Math.max(0, Math.min(100, r1(v)));
+  schedule("fills");
+  var p = lvl(id);
+  $("#sh-bottle").innerHTML = bottle(p, stat(id) === "Sealed", false, byId[id]);
+  $("#fillv").textContent = fmtPct(id);
+  paintSheetLeft();
+  refreshTile(id);
+}
+function paintSheetLeft() { var id = S.sel; if (id) { var n = Math.floor((lvl(id) / 100 * mlOf(id)) / (S.shG / 0.94)); var s = stat(id); $("#sh-left").textContent = (s === "Sealed" ? "A full bottle holds about " : "About ") + n + " pours at " + S.shG + " g" + (s === "Sealed" ? "." : " left."); $("#sh-pour").disabled = lvl(id) <= 0; } }
+function openSheet(id) { S.sel = id; S.shG = S.pourG; paintSheet(); var d = $("#sheet"); if (!d.open) d.showModal(); }
+function doPour(id, g) {
+  g = g == null ? S.pourG : g;
+  var before = lvl(id), tNow = new Date().toISOString();
+  lastPour = { id: id, g: g, t: tNow, before: before, prev: (id in S.status) ? S.status[id] : undefined };
+  S.status[id] = "Open";
+  S.levels[id] = r1(Math.max(0, before - perPct(id, g)));
+  S.pours.push({ id: id, g: g, t: tNow });
+  if (S.pours.length > 1000) S.pours = S.pours.slice(-1000);
+  schedule("fills"); schedule("pours");
+}
+
+function undoPour() {
+  var lp = lastPour; if (!lp) return;
+  S.levels[lp.id] = lp.before;
+  if (lp.prev === undefined) delete S.status[lp.id]; else S.status[lp.id] = lp.prev;
+  for (var i = S.pours.length - 1; i >= 0; i--) { if (S.pours[i].id === lp.id && S.pours[i].t === lp.t) { S.pours.splice(i, 1); break; } }
+  if (S.pick && S.pick.id === lp.id && S.pick.logged) S.pick.logged = null;
+  lastPour = null;
+  schedule("fills"); schedule("pours");
+  if (S.sel) paintSheet();
+  refreshTile(lp.id);
+  if (S.view === "pour") { renderControls(); if (S.pick) renderStage(); renderRecent(); }
+}
+/* ---------- pour view ---------- */
+var STYLE_OPTS = [["any", "Any"], ["Bourbon", "Bourbon"], ["Wheated", "Wheated"], ["Rye", "Rye"]];
+var G_OPTS = [["14", "14 g"], ["18", "18 g"], ["21", "21 g"]];
+function pool() {
+  var sealedOk = $("#sealedOk").checked;
+  return B.filter(function (b) {
+    if (stat(b.id) !== "Open" && !sealedOk) return false;
+    if (lvl(b.id) < perPct(b.id)) return false;
+    if (S.pShelf !== "any" && b.shelf !== S.pShelf) return false;
+    if (S.pStyle !== "any" && styleOf(b) !== S.pStyle) return false;
+    return true;
+  });
+}
+function renderControls() {
+  syncSize();
+  $("#shseg").innerHTML = segHTML(shelfOpts(), S.pShelf);
+  $("#tyseg").innerHTML = segHTML(STYLE_OPTS, S.pStyle);
+  var n = pool().length;
+  $("#poolcount").textContent = n + (n === 1 ? " bottle" : " bottles") + " in the draw";
+}
+function draw() {
+  var p = pool();
+  if (!p.length) { S.pick = null; }
+  else {
+    var c;
+    do { c = p[Math.floor(Math.random() * p.length)]; } while (p.length > 1 && S.pick && c.id === S.pick.id);
+    S.pick = { id: c.id, revealed: false, logged: null };
+  }
+  renderControls(); renderStage();
+}
+function renderStage() {
+  var el = $("#stage");
+  if (!S.pick) { el.className = "stage none"; el.innerHTML = "<p>Nothing fits. Loosen a filter, lower the pour size or include sealed bottles.</p>"; return; }
+  var id = S.pick.id, b = byId[id], hide = $("#blind").checked && !S.pick.revealed;
+  var p = lvl(id);
+  el.className = "stage";
+  var h = bottle(p, stat(id) === "Sealed", hide, hide ? null : b);
+  var info = hide
+    ? "<h2>Mystery bottle</h2><div class='sub'>Grab it from: " + esc(b.shelf || "not shelved yet") + "</div>"
+    : "<h2>" + esc(b.name) + "</h2><div class='sub'>" + esc([b.proof ? b.proof + "°" : "", b.age, b.batch, b.shelf].filter(Boolean).join("  |  ")) + "</div>";
+  var done = S.pick.logged ? "<p class='done'>Logged " + S.pick.logged + " g. " + (hide ? "" : fmtPct(id) + " left.") + "</p>" : "";
+  var acts = (hide ? '<button type="button" class="ghost" data-act="reveal">Reveal</button>' : "") +
+    '<button type="button" class="go" data-act="log"' + (S.pick.logged ? " disabled" : "") + ">Log a " + S.pourG + " g pour</button>" +
+    (S.pick.logged && lastPour && lastPour.id === id ? '<button type="button" class="ghost" data-act="undo">Undo pour</button>' : "") +
+    '<button type="button" class="ghost" data-act="again">Draw again</button>';
+  el.innerHTML = h + "<div>" + info + done + '<div class="acts">' + acts + "</div></div>";
+}
+function renderRecent() {
+  var rows = S.pours.slice(-6).reverse().filter(function (x) { return byId[x.id]; });
+  $("#recent").innerHTML = rows.length ? "<h2>Recent pours</h2><ul>" + rows.map(function (x) {
+    var t = new Date(x.t), when = isNaN(t) ? "" : t.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    return "<li><span>" + esc(byId[x.id].name) + "</span><span>" + x.g + " g  |  " + when + "</span></li>";
+  }).join("") + "</ul>" : "";
+}
+
+/* ---------- blind view ---------- */
+var LETTERS = "ABCDEFG";
+var gOf = function (s, L) { return s.glasses.filter(function (g) { return g.L === L; })[0]; };
+var nameOf = function (id) { return byId[id] ? byId[id].name : "Unknown bottle"; };
+function curSession() {
+  var s = null;
+  if (S.bView) s = S.sessions.filter(function (x) { return x.id === S.bView; })[0];
+  if (!s) s = S.sessions.filter(function (x) { return !x.revealed; })[0];
+  return s || null;
+}
+function avgOf(g) {
+  var v = [g.ns, g.ps, g.fs].filter(function (x) { return typeof x === "number"; });
+  return v.length ? r1(v.reduce(function (a, b) { return a + b; }, 0) / v.length) : null;
+}
+var STYLES = ["Wheated", "Double oaked / toasted", "Cask finished", "Barrel proof", "Single barrel / pick"];
+var typeOf = function (b) { return b.type === "Rye" ? "Rye" : b.type === "Blend" ? "Blend" : "Bourbon"; };
+var CASKS = /\b(port|sherry|rum|cognac|madeira|wine|brandy|mizunara|calvados|armagnac|amarone|sauternes|tequila|mezcal|stout)\b/i;
+function autoStyles(b) {
+  if (b.type === "Blend") return [];
+  var h = b.name + " " + b.batch + " " + b.src + " " + b.notes, o = [];
+  if (/Wheated/.test(b.type)) o.push("Wheated");
+  if (/double[- ]?oak(ed)?|toasted/i.test(h)) o.push("Double oaked / toasted");
+  if (/cask finish/i.test(h) || (/finish/i.test(h) && CASKS.test(h))) o.push("Cask finished");
+  if (/barrel proof|barrel strength|cask strength|straight from the barrel/i.test(h)) o.push("Barrel proof");
+  if (/single barrel|pick|select|barrel #/i.test(h)) o.push("Single barrel / pick");
+  return o;
+}
+function stylesOf(b) { return S.tags[b.id] || autoStyles(b); }
+function isNAS(b) { return /^\s*NAS\s*$/i.test(b.age || ""); }
+function ageGap(b) { return b.ageY == null && !isNAS(b); }
+function gaps(b) {
+  var o = [];
+  if (!b.proof) o.push("proof");
+  if (ageGap(b)) o.push("age");
+  if (!b.shelf) o.push("shelf");
+  return o;
+}
+function parseAge(s) {
+  var y = /(\d+)\s*yr/.exec(s || ""), m = /(\d+)\s*mo/.exec(s || "");
+  return y ? Number(y[1]) + (m ? Number(m[1]) / 12 : 0) : null;
+}
+var RANGES = {
+  proof: { lo: 85, hi: 135, step: 1, nstep: 0.1, get: function () { return [S.bMin, S.bMax]; }, set: function (a, b) { S.bMin = a; S.bMax = b; } },
+  age: { lo: 3, hi: 13, step: 0.5, nstep: 0.25, get: function () { return [S.aMin, S.aMax]; }, set: function (a, b) { S.aMin = a; S.aMax = b; } }
+};
+function calcBounds() {
+  if (!RANGES) return;
+  var P = B.map(function (b) { return b.proof; }).filter(Boolean), A = B.map(function (b) { return b.ageY; }).filter(function (x) { return x != null; });
+  RANGES.proof.lo = P.length ? Math.floor(Math.min.apply(null, P) / 5) * 5 : 80;
+  RANGES.proof.hi = P.length ? Math.ceil(Math.max.apply(null, P) / 5) * 5 : 140;
+  if (RANGES.proof.hi <= RANGES.proof.lo) RANGES.proof.hi = RANGES.proof.lo + 5;
+  RANGES.age.lo = A.length ? Math.max(0, Math.floor(Math.min.apply(null, A)) - 1) : 0;
+  RANGES.age.hi = A.length ? Math.ceil(Math.max.apply(null, A)) + 1 : 15;
+  if (RANGES.age.hi <= RANGES.age.lo) RANGES.age.hi = RANGES.age.lo + 1;
+}
+calcBounds();
+function proofActive() { return S.bMin != null || S.bMax != null; }
+function ageActive() { return S.aMin != null || S.aMax != null; }
+function filtersActive() { return S.bType !== "any" || S.bStyles.length > 0 || proofActive() || ageActive() || S.bSpread != null || S.bSealed; }
+function bbase() {
+  return B.filter(function (b) {
+    var st = stat(b.id);
+    if (!(st === "Open" || (S.bSealed && st === "Sealed"))) return false;
+    if (lvl(b.id) < perPct(b.id, S.blindG)) return false;
+    if (S.bType !== "any" && typeOf(b) !== S.bType) return false;
+    if (S.bStyles.length) {
+      var ss = stylesOf(b);
+      if (!S.bStyles.some(function (x) { return ss.indexOf(x) > -1; })) return false;
+    }
+    return true;
+  });
+}
+function bpool() {
+  var p = bbase();
+  if (proofActive()) p = p.filter(function (b) { return b.proof && (S.bMin == null || b.proof >= S.bMin) && (S.bMax == null || b.proof <= S.bMax); });
+  if (ageActive()) p = p.filter(function (b) {
+    if (b.ageY == null) return S.aNas;
+    return (S.aMin == null || b.ageY >= S.aMin) && (S.aMax == null || b.ageY <= S.aMax);
+  });
+  return p;
+}
+var mlText = function (g) { var ml = g / 0.94; return "about " + Math.round(ml) + " mL | " + (ml / 29.57).toFixed(2) + " fl oz"; };
+function syncSize() {
+  var a = $("#pg"), n = $("#pgn"), m = $("#pgml");
+  if (a && document.activeElement !== a) a.value = S.pourG;
+  if (n && document.activeElement !== n) n.value = S.pourG;
+  if (m) m.textContent = mlText(S.pourG);
+}
+function setPourG(v) {
+  if (!isFinite(v) || v < 1 || v > 200) { syncSize(); return; }
+  S.pourG = r1(v); schedule("fills"); syncSize();
+  if (S.view === "pour") { renderControls(); if (S.pick && !S.pick.logged) renderStage(); }
+}
+function setBlindG(v, live) {
+  if (!isFinite(v) || v < 1 || v > 200) { if (!live) renderBlind(); return; }
+  S.blindG = r1(v); schedule("fills");
+  if (live) { var n = $("#bgn"), m = $("#bgml"); if (n) n.value = S.blindG; if (m) m.textContent = mlText(S.blindG); }
+  else renderBlind();
+}
+function paintRange(box) {
+  var R = RANGES[box.getAttribute("data-rg")], mn = box.querySelector(".rmin"), mx = box.querySelector(".rmax"), f = box.querySelector(".rfill");
+  var span = R.hi - R.lo, pa = (Number(mn.value) - R.lo) / span, pb = (Number(mx.value) - R.lo) / span;
+  f.style.left = "calc(11px + (100% - 22px) * " + pa + ")";
+  f.style.width = "calc((100% - 22px) * " + Math.max(0, pb - pa) + ")";
+  mn.style.zIndex = pa > 0.5 ? 4 : 3;
+}
+function rangeSlide(t) {
+  var box = t.closest(".rng"), R = RANGES[box.getAttribute("data-rg")];
+  var mn = box.querySelector(".rmin"), mx = box.querySelector(".rmax"), a = Number(mn.value), b = Number(mx.value);
+  if (t === mn && a > b) { mn.value = b; a = b; }
+  if (t === mx && b < a) { mx.value = a; b = a; }
+  R.set(a <= R.lo ? null : a, b >= R.hi ? null : b);
+  box.querySelector('[data-end="min"]').value = a <= R.lo ? "" : a;
+  box.querySelector('[data-end="max"]').value = b >= R.hi ? "" : b;
+  paintRange(box);
+}
+function rangeNumber(t) {
+  var box = t.closest(".rng"), R = RANGES[box.getAttribute("data-rg")], cur = R.get();
+  var v = t.value === "" ? null : Number(t.value);
+  if (v !== null && (!isFinite(v) || v < 0)) v = null;
+  var a = cur[0], b = cur[1];
+  if (t.getAttribute("data-end") === "min") a = v; else b = v;
+  if (a != null && b != null && a > b) { var x = a; a = b; b = x; }
+  R.set(a, b); renderBlind();
+}
+function rangeHTML(key, label, unit) {
+  var R = RANGES[key], cur = R.get();
+  var clamp = function (v) { return Math.max(R.lo, Math.min(R.hi, v)); };
+  var a = cur[0] == null ? R.lo : clamp(cur[0]), b = cur[1] == null ? R.hi : clamp(cur[1]);
+  var attrs = ' min="' + R.lo + '" max="' + R.hi + '" step="' + R.step + '"';
+  return '<div class="ctl rng" data-rg="' + key + '"><span class="lbl-t">' + label + "</span>" +
+    '<div class="rtrack"><div class="rfill"></div>' +
+    '<input type="range" class="rmin"' + attrs + ' value="' + a + '" aria-label="' + label + ' minimum">' +
+    '<input type="range" class="rmax"' + attrs + ' value="' + b + '" aria-label="' + label + ' maximum"></div>' +
+    '<div class="pr"><label for="rg-' + key + '-min" class="left">From</label><input type="number" id="rg-' + key + '-min" data-end="min" inputmode="decimal" min="0" step="' + R.nstep + '" placeholder="any" value="' + (cur[0] == null ? "" : cur[0]) + '">' +
+    '<label for="rg-' + key + '-max" class="left">to</label><input type="number" id="rg-' + key + '-max" data-end="max" inputmode="decimal" min="0" step="' + R.nstep + '" placeholder="any" value="' + (cur[1] == null ? "" : cur[1]) + '"> <span class="left">' + unit + "</span></div></div>";
+}
+function makeSession(ids) {
+  var s = {
+    id: "s" + Date.now(), date: new Date().toISOString(), g: S.blindG, revealed: false, ranked: false, poured: false, order: [],
+    bottles: ids.slice(),
+    glasses: ids.map(function (id, k) { return { L: LETTERS[k], id: null, nose: "", palate: "", finish: "", ns: null, ps: null, fs: null }; })
+  };
+  s.order = s.glasses.map(function (g) { return g.L; });
+  S.sessions.push(s);
+  if (S.sessions.length > 300) S.sessions = S.sessions.slice(-300);
+  S.bView = s.id; S.bMsg = ""; S.bPaste = ""; S.confirm = null; S.revealing = false; S.rv = {};
+  schedule("blinds"); renderBlind();
+}
+function newBlind() {
+  var pool = bpool();
+  if (S.bSpread != null) {
+    var withP = pool.filter(function (b) { return b.proof; }), starts = [];
+    withP.forEach(function (b) {
+      var lo = b.proof, n = withP.filter(function (x) { return x.proof >= lo && x.proof <= lo + S.bSpread + 1e-9; }).length;
+      if (n >= S.bN && starts.indexOf(lo) < 0) starts.push(lo);
+    });
+    if (!starts.length) { S.bMsg = "No " + S.bN + " open bottles sit within " + S.bSpread + " proof points of each other with these filters."; renderBlind(); return; }
+    var lo0 = starts[Math.floor(Math.random() * starts.length)];
+    pool = withP.filter(function (x) { return x.proof >= lo0 && x.proof <= lo0 + S.bSpread + 1e-9; });
+  }
+  if (pool.length < S.bN) { S.bMsg = "Only " + pool.length + " open bottles fit. Lower the glass count or loosen the filters."; renderBlind(); return; }
+  var a = pool.slice();
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  makeSession(a.slice(0, S.bN).map(function (b) { return b.id; }));
+}
+function startPicks() {
+  var ids = S.bPicks.filter(function (id) { return byId[id]; });
+  if (ids.length < 2) { S.bMsg = "Pick at least 2 bottles."; renderBlind(); return; }
+  S.bPicks = [];
+  makeSession(ids);
+}
+function swapBottle(s, i) {
+  if (!s || s.poured || s.revealed || !s.bottles || !s.bottles[i]) return;
+  var keep = s.bottles.filter(function (x, k) { return k !== i; });
+  var ps = keep.map(function (x) { return byId[x] && byId[x].proof; }).filter(Boolean);
+  var pool = bpool().filter(function (b) { return s.bottles.indexOf(b.id) < 0; });
+  if (S.bSpread != null) pool = pool.filter(function (b) {
+    if (!b.proof) return false;
+    var all = ps.concat([b.proof]);
+    return Math.max.apply(null, all) - Math.min.apply(null, all) <= S.bSpread + 1e-9;
+  });
+  if (!pool.length) { S.swapMsg = { id: s.id, t: "No other bottle fits your filters" + (S.bSpread != null ? " and the " + S.bSpread + " proof point spread" : "") + "." }; renderBlind(); return; }
+  s.bottles[i] = pool[Math.floor(Math.random() * pool.length)].id;
+  S.swapMsg = null; schedule("blinds"); renderBlind();
+}
+function pourBlind(s) {
+  if (s.poured) return;
+  s.poured = true;
+  var ids = s.bottles || s.glasses.map(function (g) { return g.id; });
+  ids.forEach(function (id) {
+    if (!byId[id]) return;
+    var before = lvl(id);
+    s.fills = s.fills || {}; s.fills[id] = r1(before);
+    S.status[id] = "Open";
+    S.levels[id] = r1(Math.max(0, before - (s.g / 0.94) / mlOf(id) * 100));
+    S.pours.push({ id: id, g: s.g, t: s.date });
+  });
+  if (S.pours.length > 1000) S.pours = S.pours.slice(-1000);
+  schedule("fills"); schedule("pours"); schedule("blinds");
+}
+function revealBlind(s) {
+  if (s.revealed) return;
+  pourBlind(s);
+  s.revealed = true;
+  schedule("blinds");
+}
+function resultsText(s) {
+  var d = new Date(s.date), ds = isNaN(d) ? "" : d.toLocaleDateString([], { month: "long", day: "numeric", year: "numeric" });
+  var order = s.ranked ? s.order : s.glasses.map(function (g) { return g.L; });
+  var f = function (v) { return typeof v === "number" ? v.toFixed(1) : "-"; };
+  var rows = order.map(function (L, i) {
+    var g = gOf(s, L), b = byId[g.id] || { name: "Unknown bottle", batch: "", proof: "", price: "" }, av = avgOf(g);
+    var notes = [g.nose && "Nose: " + g.nose, g.palate && "Palate: " + g.palate, g.finish && "Finish: " + g.finish].filter(Boolean).join(" ");
+    return "| " + [s.ranked ? i + 1 : "-", L, b.name + (b.batch ? " (" + b.batch + ")" : ""), b.proof || "-", b.price === "" || b.price == null ? "-" : "$" + b.price, notes.replace(/\|/g, "/"), f(g.ns), f(g.ps), f(g.fs), av == null ? "-" : av.toFixed(1)].join(" | ") + " |";
+  });
+  return "Blind flight, " + ds + " (" + s.g + " g pours)\n\n| Rank | Glass | Bottle | Proof | Price | Notes | Nose | Palate | Finish | Avg /10 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n" + rows.join("\n");
+}
+function copyText(text, btn) {
+  var label = btn.textContent;
+  var ok = function () { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = label; }, 1500); };
+  var fallback = function () {
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    var good = false; try { good = document.execCommand("copy"); } catch (x) {}
+    document.body.removeChild(ta);
+    if (good) ok(); else { btn.textContent = "Select the text below"; setTimeout(function () { btn.textContent = label; }, 2500); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+}
+function applyPaste(s, text) {
+  var a = text.indexOf("{"), z = text.lastIndexOf("}");
+  if (a < 0 || z < a) return { ok: false, msg: "No notes block found. Paste the whole block." };
+  var o;
+  try { o = JSON.parse(text.slice(a, z + 1)); } catch (e) { return { ok: false, msg: "That block didn't parse. Check that you copied all of it." }; }
+  var gl = o && o.glasses && typeof o.glasses === "object" ? o.glasses : null;
+  if (!gl) return { ok: false, msg: "No glasses found in that block." };
+  var done = [], skipped = [];
+  Object.keys(gl).forEach(function (k) {
+    var L = String(k).toUpperCase(), g = gOf(s, L), d = gl[k] || {};
+    if (!g) { skipped.push(L); return; }
+    ["nose", "palate", "finish"].forEach(function (f) { if (typeof d[f] === "string") g[f] = d[f].slice(0, 600); });
+    [["nose_score", "ns"], ["palate_score", "ps"], ["finish_score", "fs"]].forEach(function (p) {
+      var v = Number(d[p[0]]);
+      if (d[p[0]] != null && isFinite(v)) g[p[1]] = Math.max(0, Math.min(10, r1(v)));
+    });
+    done.push(L);
+  });
+  var ranked = false;
+  if (Array.isArray(o.ranking)) {
+    var r = o.ranking.map(function (x) { return String(x).toUpperCase(); }).filter(function (x, i, arr) { return arr.indexOf(x) === i && !!gOf(s, x); });
+    if (r.length === s.glasses.length) { s.order = r; s.ranked = true; ranked = true; }
+  }
+  if (!done.length && !ranked) return { ok: false, msg: "Nothing in that block matched this flight's glasses." };
+  return { ok: true, msg: "Notes added to " + done.join(", ") + (ranked ? ". Ranking set." : ".") + (skipped.length ? " Skipped " + skipped.join(", ") + " (not in this flight)." : "") };
+}
+
+function dirLabel() {
+  return S.bSort === "name" ? (S.bDir === 1 ? "A to Z" : "Z to A") : S.bSort === "shelf" ? (S.bDir === 1 ? "Top down" : "Bottom up") : (S.bDir === 1 ? "Low to high" : "High to low");
+}
+function sortList(list) {
+  var k = S.bSort, d = S.bDir, SH = shelfOrder();
+  var key = function (b) {
+    return k === "proof" ? (b.proof || null) : k === "age" ? b.ageY : k === "shelf" ? (SH.indexOf(b.shelf) > -1 ? SH.indexOf(b.shelf) : null) : b.name.toLowerCase();
+  };
+  return list.slice().sort(function (a, b) {
+    var x = key(a), y = key(b);
+    if (x == null && y == null) return a.name.localeCompare(b.name);
+    if (x == null) return 1;
+    if (y == null) return -1;
+    var c = x < y ? -1 : x > y ? 1 : 0;
+    return c ? c * d : a.name.localeCompare(b.name);
+  });
+}
+function multiSeg(opts, cur) {
+  return opts.map(function (o) { return '<button type="button" aria-pressed="' + (cur.indexOf(o) > -1) + '" data-v="' + esc(o) + '">' + esc(o) + "</button>"; }).join("");
+}
+function rowsHTML(list, pickMode) {
+  if (!list.length) return '<p class="empty">No open bottles match these filters.</p>';
+  var rows = sortList(list);
+  return '<div class="blist">' + rows.map(function (b) {
+    var on = S.bPicks.indexOf(b.id) > -1;
+    var inner = '<span class="bx">' + (on ? "&#10003;" : "") + '</span><span class="pname">' + esc(b.name) + (b.batch ? ' <span class="psub">' + esc(b.batch) + "</span>" : "") + '</span><span class="psub">' + esc((stat(b.id) === "Sealed" ? "sealed | " : "") + (b.proof ? b.proof + "°" : "no proof") + (b.age ? " | " + b.age : "") + (b.shelf ? " | " + b.shelf : "")) + "</span>";
+    return pickMode ? '<button type="button" class="brow' + (on ? " on" : "") + '" data-pk="' + b.id + '" aria-pressed="' + on + '">' + inner + "</button>" : '<div class="brow">' + inner + "</div>";
+  }).join("") + "</div>";
+}
+function setupHTML() {
+  var pickMode = S.bMode === "pick", list = bpool(), base = bbase();
+  var noProof = base.filter(function (b) { return !b.proof; }).length;
+  var noAge = base.filter(function (b) { return b.ageY == null; }).length;
+  var picks = S.bPicks.filter(function (id) { return byId[id]; });
+  var h = '<div class="stack"><div class="bl-head"><h2>New blind</h2></div>' +
+    '<div class="seg" id="bmseg" role="radiogroup" aria-label="How to choose the flight">' + segHTML([["random", "Random draw"], ["pick", "Pick my own"]], S.bMode) + "</div>" +
+    (filtersActive() ? '<button type="button" class="ghost" data-b="clear">Clear filters</button>' : "") +
+    '<div class="ctl"><span class="lbl-t">Type</span><div class="seg" id="btseg" role="radiogroup" aria-label="Type">' + segHTML([["any", "Any"], ["Bourbon", "Bourbon"], ["Rye", "Rye"]], S.bType) + "</div></div>" +
+    '<label class="chk" for="bsealed"><input type="checkbox" id="bsealed"' + (S.bSealed ? " checked" : "") + '> Include sealed bottles (pouring opens them)</label>' +
+    '<div class="ctl"><span class="lbl-t">Style (matches any you turn on)</span><div class="seg" id="bsseg" role="group" aria-label="Style">' + multiSeg(STYLES, S.bStyles) + "</div></div>" +
+    rangeHTML("proof", "Proof", "°") +
+    rangeHTML("age", "Age", "years") +
+    (ageActive() ? '<label class="chk" for="bnas"><input type="checkbox" id="bnas"' + (S.aNas ? " checked" : "") + '> Include bottles with no age statement</label>' : "") +
+    '<div class="ctl"><label class="lbl-t" for="bsp">Max spread between glasses (proof points)</label><div class="pr"><input type="number" id="bsp" inputmode="decimal" min="0" step="0.1" placeholder="off" value="' + (S.bSpread == null ? "" : S.bSpread) + '"></div></div>' +
+    (pickMode ? "" : '<div class="ctl"><span class="lbl-t">Glasses</span><div class="seg" id="bnseg" role="radiogroup" aria-label="Number of glasses">' + segHTML([["3", "3"], ["4", "4"], ["5", "5"]], String(S.bN)) + "</div></div>") +
+    '<div class="ctl"><label class="lbl-t" for="bgn">Pour size per glass (grams)</label><div class="szrow"><input type="range" id="bg" min="10" max="30" step="1" value="' + Math.max(10, Math.min(30, S.blindG)) + '" aria-label="Pour size slider"><input type="number" id="bgn" inputmode="decimal" min="1" max="200" step="0.5" value="' + S.blindG + '"></div><span class="left mono" id="bgml">' + mlText(S.blindG) + "</span></div>" +
+    '<p class="left mono">' + list.length + " bottles match</p>" +
+    ((proofActive() || (S.bSpread != null && !pickMode)) && noProof ? '<p class="left">' + noProof + " matching-status bottles have no proof in your inventory, so a proof filter or spread leaves them out.</p>" : "") +
+    (ageActive() && !S.aNas && noAge ? '<p class="left">' + noAge + " bottles have no age statement and are left out while an age range is set.</p>" : "");
+  if (pickMode) {
+    h += '<span class="lbl-t">Your picks (' + picks.length + " of " + LETTERS.length + ")</span>" +
+      (picks.length ? '<div class="picks">' + picks.map(function (id) { return '<button type="button" class="pickx" data-px="' + id + '" aria-label="Remove ' + esc(byId[id].name) + '">' + esc(byId[id].name) + " &times;</button>"; }).join("") + "</div>" : '<p class="left">Tap bottles below to add them.</p>');
+    var pp = picks.map(function (id) { return byId[id].proof; }).filter(Boolean);
+    if (S.bSpread != null && pp.length > 1) {
+      var sp = r1(Math.max.apply(null, pp) - Math.min.apply(null, pp));
+      if (sp > S.bSpread) h += '<p class="msg">Your picks span ' + sp + " proof points, more than your " + S.bSpread + " limit.</p>";
+    }
+  }
+  h += '<div class="ctl"><span class="lbl-t">Sort list by</span><div class="seg"><div class="seg" id="bsoseg" role="radiogroup" aria-label="Sort list by">' + segHTML([["proof", "Proof"], ["name", "Name"], ["age", "Age"], ["shelf", "Shelf"]], S.bSort) + '</div><button type="button" id="bdir" aria-label="Reverse sort order">' + dirLabel() + "</button></div></div>";
+  h += rowsHTML(list, pickMode);
+  if (S.bMsg) h += '<p class="msg">' + esc(S.bMsg) + "</p>";
+  h += pickMode
+    ? '<button type="button" class="go" data-b="start"' + (picks.length < 2 ? " disabled" : "") + ">Start flight with " + picks.length + " bottles</button>"
+    : '<button type="button" class="go" data-b="draw">Draw a flight</button>';
+  return h + "</div>";
+}
+function gcardHTML(s, L, idx) {
+  var g = gOf(s, L), av = avgOf(g), b = byId[g.id];
+  var title = s.revealed
+    ? '<div class="gname">' + esc(nameOf(g.id)) + '</div><div class="gsub">' + esc(b ? [b.proof ? b.proof + "°" : "", b.age, b.shelf].filter(Boolean).join(" | ") : "") + "</div>"
+    : "";
+  var lines = [["Nose", g.nose], ["Palate", g.palate], ["Finish", g.finish]].filter(function (x) { return x[1]; })
+    .map(function (x) { return '<div class="gl"><b>' + x[0] + "</b> " + esc(x[1]) + "</div>"; }).join("");
+  if (!lines) lines = '<div class="gl">No notes yet. Tap to add some.</div>';
+  var right = (s.ranked ? '<div class="rk">#' + (idx + 1) + "</div>" : "") + (av != null ? '<div class="av">' + av.toFixed(1) + "</div>" : "");
+  return '<div class="gcard" data-l="' + L + '">' +
+    '<button type="button" class="grip" data-g="' + L + '" aria-label="Rank glass ' + L + '. Drag, or use the up and down arrow keys."><i></i><i></i><i></i><i></i><i></i><i></i></button>' +
+    '<div class="letter" aria-hidden="true">' + L + "</div>" +
+    '<button type="button" class="gbody" data-g="' + L + '" aria-label="Edit notes for glass ' + L + '">' + title + lines + "</button>" +
+    '<div class="gr">' + right + "</div></div>";
+}
+function bottleLabel(id, i) {
+  var b = byId[id];
+  return (i + 1) + ". " + (b ? b.name + (b.proof ? "  " + b.proof + "°" : "") + (b.shelf ? "  (" + b.shelf + ")" : "") : "Unknown bottle");
+}
+function liveHTML(s) {
+  var d = new Date(s.date), ds = isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" });
+  var bl = s.bottles || s.glasses.map(function (g) { return g.id; }).filter(Boolean);
+  var h = '<div class="stack"><div class="bl-head"><h2>' + (s.revealed ? "Revealed" : "Blind flight") + '</h2><span class="ct mono">' + ds + " | " + s.glasses.length + " glasses | " + s.g + " g each</span></div>";
+  if (!s.revealed) {
+    var proofs = bl.map(function (id) { return byId[id] && byId[id].proof; }).filter(Boolean);
+    h += '<div class="plist"><span class="lbl-t">Pour list' + (proofs.length === bl.length && proofs.length > 1 ? " | proofs span " + r1(Math.max.apply(null, proofs) - Math.min.apply(null, proofs)) + " pts" : "") + "</span><ol>" +
+      bl.map(function (id, i) {
+        var b = byId[id];
+        return '<li' + (s.poured ? "" : ' class="hs"') + '><span class="pn">' + (i + 1) + '</span><span class="pname">' + esc(b ? b.name : "Unknown bottle") + '</span><span class="psub">' + esc(b ? [stat(id) === "Sealed" ? "sealed" : "", b.proof ? b.proof + "°" : "", b.shelf].filter(Boolean).join(" | ") : "") + "</span>" + (s.poured ? "" : '<button type="button" class="swp" data-b="swap" data-i="' + i + '" aria-label="Swap bottle ' + (i + 1) + ' for a random one" title="Swap for a random bottle">&#8635;</button>') + "</li>";
+      }).join("") + "</ol>" +
+      (S.swapMsg && S.swapMsg.id === s.id ? '<p class="msg">' + esc(S.swapMsg.t) + "</p>" : "") +
+      (s.poured ? '<p class="msg">Poured. Fill levels updated.</p>' : '<button type="button" class="ghost" data-b="poured">I\'ve poured these</button>') + "</div>";
+    h += '<p class="left">Pour ' + s.g + " g of each, shuffle the glasses out of sight, then letter them. Drag a glass by its handle to rank it, best on top. From the third glass on, discount what you notice, and re-taste A before you lock the order.</p>";
+  } else {
+    h += '<p class="left">Fill levels reflect one pour from each bottle. You can still drag to change the ranking.</p>';
+  }
+  h += '<div class="glist">' + s.order.map(function (L, i) { return gcardHTML(s, L, i); }).join("") + "</div>";
+  if (!s.ranked) h += '<button type="button" class="ghost" data-b="lock">Keep this order as my ranking</button>';
+  if (!s.revealed) {
+    h += '<div class="paste"><label class="lbl-t" for="bl-paste">Paste a notes block (optional)</label>' +
+      '<textarea id="bl-paste" rows="4" placeholder="Paste here, then tap Add notes"></textarea>' +
+      '<button type="button" class="go" data-b="apply">Add notes to glasses</button>' +
+      (!S.revealing && S.bMsg ? '<p class="msg">' + esc(S.bMsg) + "</p>" : "") + "</div>";
+    if (S.revealing) {
+      h += '<div class="paste"><span class="lbl-t">Which bottle was in each glass?</span>' +
+        s.glasses.map(function (g) {
+          return '<div class="rv"><label for="rv-' + g.L + '" class="rvl">' + g.L + '</label><select id="rv-' + g.L + '"><option value="">Choose bottle</option>' +
+            bl.map(function (id, i) { return '<option value="' + id + '"' + (S.rv[g.L] === id ? " selected" : "") + ">" + esc(bottleLabel(id, i)) + "</option>"; }).join("") + "</select></div>";
+        }).join("") +
+        (S.bMsg ? '<p class="msg">' + esc(S.bMsg) + "</p>" : "") +
+        '<div class="acts2"><button type="button" class="go" data-b="confirmreveal">Confirm and reveal</button><button type="button" class="ghost" data-b="cancelreveal">Back</button></div></div>';
+    } else {
+      h += '<div class="acts2"><button type="button" class="go" data-b="reveal">Reveal</button>' +
+        '<button type="button" class="ghost" data-b="discard">' + (S.confirm === "discard" ? "Tap again to discard" : "Discard flight") + "</button></div>";
+    }
+  } else {
+    h += '<div class="paste"><label class="lbl-t" for="bl-out">Results table for your log</label><textarea id="bl-out" rows="9" readonly>' + esc(resultsText(s)) + "</textarea></div>";
+    var active = S.sessions.some(function (x) { return !x.revealed; });
+    h += '<div class="acts2"><button type="button" class="go" data-b="copy">Copy results table</button><button type="button" class="ghost" data-b="new">' + (active ? "Back to current blind" : "New blind") + "</button></div>";
+  }
+  return h + "</div>";
+}
+function histHTML(s) {
+  var done = S.sessions.filter(function (x) { return x.revealed && (!s || x.id !== s.id); }).slice(-8).reverse();
+  if (!done.length) return "";
+  return '<div class="recent"><h2>Past blinds</h2><ul>' + done.map(function (x) {
+    var order = x.ranked ? x.order : x.glasses.map(function (g) { return g.L; });
+    var top = gOf(x, order[0]), d = new Date(x.date);
+    var label = (isNaN(d) ? "" : d.toLocaleDateString([], { month: "short", day: "numeric" }) + "  ") + (x.ranked ? "Winner: " : "") + nameOf(top.id);
+    return '<li><button type="button" class="lnk" data-hs="' + x.id + '">' + esc(label) + "</button><span>" + x.glasses.length + " glasses</span></li>";
+  }).join("") + "</ul></div>";
+}
+function renderBlind() {
+  var s = curSession();
+  $("#bl").innerHTML = (s ? liveHTML(s) : setupHTML()) + histHTML(s);
+  var ta = $("#bl-paste");
+  if (ta && S.bPaste) ta.value = S.bPaste;
+  [].forEach.call(document.querySelectorAll("#bl .rng"), paintRange);
+}
+
+/* glass sheet */
+function paintGlassAvg(g) { var a = avgOf(g); $("#gavg").textContent = a == null ? "-" : a.toFixed(1); }
+function paintGlass() {
+  var s = curSession(); if (!s || !S.gsel) return;
+  var g = gOf(s, S.gsel); if (!g) return;
+  $("#g-title").textContent = "Glass " + g.L;
+  $("#g-sub").textContent = s.revealed ? nameOf(g.id) : "Bottle hidden until you reveal.";
+  $("#gn").value = g.nose; $("#gp").value = g.palate; $("#gf").value = g.finish;
+  [["ns", "gns"], ["ps", "gps"], ["fs", "gfs"]].forEach(function (p) {
+    var v = g[p[0]];
+    $("#" + p[1]).value = typeof v === "number" ? v : 5;
+    $("#" + p[1] + "v").textContent = typeof v === "number" ? v.toFixed(1) : "-";
+  });
+  paintGlassAvg(g);
+}
+function openGlass(L) { S.gsel = L; paintGlass(); var d = $("#gsheet"); if (!d.open) d.showModal(); }
+function curGlass() { var s = curSession(); return s && S.gsel ? gOf(s, S.gsel) : null; }
+[["gn", "nose"], ["gp", "palate"], ["gf", "finish"]].forEach(function (p) {
+  $("#" + p[0]).addEventListener("input", function (e) { var g = curGlass(); if (g) { g[p[1]] = e.target.value.slice(0, 600); schedule("blinds"); } });
+});
+[["gns", "ns"], ["gps", "ps"], ["gfs", "fs"]].forEach(function (p) {
+  $("#" + p[0]).addEventListener("input", function (e) {
+    var g = curGlass(); if (!g) return;
+    g[p[1]] = r1(Number(e.target.value));
+    $("#" + p[0] + "v").textContent = g[p[1]].toFixed(1);
+    paintGlassAvg(g); schedule("blinds");
+  });
+});
+$("#gsheet").addEventListener("close", function () { S.gsel = null; renderBlind(); });
+
+/* blind clicks */
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (t === $("#gsheet") || t.closest("#g-close")) { $("#gsheet").close(); return; }
+  var bn = t.closest("#bnseg button"); if (bn) { S.bN = Number(bn.getAttribute("data-v")); renderBlind(); return; }
+  var bm = t.closest("#bmseg button"); if (bm) { S.bMode = bm.getAttribute("data-v"); S.bMsg = ""; renderBlind(); return; }
+  var so = t.closest("#bsoseg button"); if (so) { S.bSort = so.getAttribute("data-v"); S.bDir = 1; renderBlind(); return; }
+  if (t.closest("#bdir")) { S.bDir = -S.bDir; renderBlind(); return; }
+  var bt = t.closest("#btseg button"); if (bt) { S.bType = bt.getAttribute("data-v"); S.bMsg = ""; renderBlind(); return; }
+  var bs = t.closest("#bsseg button");
+  if (bs) { var sv = bs.getAttribute("data-v"), si = S.bStyles.indexOf(sv); if (si > -1) S.bStyles.splice(si, 1); else S.bStyles.push(sv); S.bMsg = ""; renderBlind(); return; }
+  var pk = t.closest("[data-pk]");
+  if (pk) {
+    var pid = pk.getAttribute("data-pk"), pi = S.bPicks.indexOf(pid);
+    if (pi > -1) { S.bPicks.splice(pi, 1); S.bMsg = ""; }
+    else if (S.bPicks.length >= LETTERS.length) S.bMsg = "That's the most one flight can hold (" + LETTERS.length + ").";
+    else { S.bPicks.push(pid); S.bMsg = ""; }
+    renderBlind(); return;
+  }
+  var px = t.closest("[data-px]"); if (px) { S.bPicks = S.bPicks.filter(function (x) { return x !== px.getAttribute("data-px"); }); S.bMsg = ""; renderBlind(); return; }
+  var tg = t.closest("#tgseg button");
+  if (tg && S.sel) {
+    var cur = stylesOf(byId[S.sel]).slice(), tv = tg.getAttribute("data-v"), ti = cur.indexOf(tv);
+    if (ti > -1) cur.splice(ti, 1); else cur.push(tv);
+    S.tags[S.sel] = cur; schedule("fills"); paintSheet(); return;
+  }
+  var gb = t.closest(".gbody"); if (gb) { openGlass(gb.getAttribute("data-g")); return; }
+  var hs = t.closest("[data-hs]"); if (hs) { S.bView = hs.getAttribute("data-hs"); S.confirm = null; S.bMsg = ""; renderBlind(); return; }
+  var ba = t.closest("[data-b]"); if (!ba) return;
+  var a = ba.getAttribute("data-b"), s = curSession();
+  if (a === "draw") { newBlind(); return; }
+  if (a === "start") { startPicks(); return; }
+  if (a === "clear") { S.bType = "any"; S.bStyles = []; S.bMin = null; S.bMax = null; S.aMin = null; S.aMax = null; S.aNas = false; S.bSpread = null; S.bSealed = false; S.bMsg = ""; renderBlind(); return; }
+  if (a === "new") { S.bView = null; S.confirm = null; S.bMsg = ""; renderBlind(); return; }
+  if (!s) return;
+  if (a === "lock") { s.ranked = true; schedule("blinds"); renderBlind(); return; }
+  if (a === "swap") { swapBottle(s, Number(ba.getAttribute("data-i"))); return; }
+  if (a === "poured") { S.swapMsg = null; pourBlind(s); renderBlind(); renderGrid(); return; }
+  if (a === "reveal") { S.revealing = true; S.bMsg = ""; renderBlind(); return; }
+  if (a === "cancelreveal") { S.revealing = false; S.bMsg = ""; renderBlind(); return; }
+  if (a === "confirmreveal") {
+    var vals = {}, seen = {}, bad = "";
+    s.glasses.forEach(function (g) {
+      var el = $("#rv-" + g.L), v = el ? el.value : "";
+      vals[g.L] = v;
+      if (!v) bad = "Choose a bottle for every glass.";
+      else if (seen[v]) bad = "Each glass needs a different bottle.";
+      seen[v] = true;
+    });
+    S.rv = vals;
+    if (bad) { S.bMsg = bad; renderBlind(); return; }
+    s.glasses.forEach(function (g) { g.id = vals[g.L]; });
+    S.bMsg = ""; S.revealing = false; S.rv = {};
+    revealBlind(s); renderBlind(); renderGrid(); return;
+  }
+  if (a === "discard") {
+    if (S.confirm !== "discard") { S.confirm = "discard"; renderBlind(); return; }
+    S.confirm = null; S.sessions = S.sessions.filter(function (x) { return x.id !== s.id; }); S.bView = null; schedule("blinds"); renderBlind(); return;
+  }
+  if (a === "apply") {
+    var ta = $("#bl-paste"), txt = ta ? ta.value : "", res = applyPaste(s, txt);
+    S.bMsg = res.msg; S.bPaste = res.ok ? "" : txt;
+    if (res.ok) schedule("blinds");
+    renderBlind(); return;
+  }
+  if (a === "copy") { copyText(resultsText(s), ba); }
+});
+
+document.addEventListener("change", function (e) {
+  var t = e.target;
+  if (t.getAttribute && t.getAttribute("data-end")) { rangeNumber(t); }
+  else if (t.classList && (t.classList.contains("rmin") || t.classList.contains("rmax"))) { renderBlind(); }
+  else if (t.id === "bg") { renderBlind(); }
+  else if (t.id === "bgn") { setBlindG(Number(t.value), false); }
+  else if (t.id === "pgn") { setPourG(Number(t.value)); }
+  else if (t.id === "shg") { setShG(Number(t.value)); }
+  else if (t.id === "bnas") { S.aNas = t.checked; renderBlind(); }
+  else if (t.id === "bsealed") { S.bSealed = t.checked; S.bMsg = ""; renderBlind(); }
+  else if (t.id === "bsp") { var sn = t.value === "" ? null : Number(t.value); S.bSpread = sn !== null && isFinite(sn) && sn >= 0 ? sn : null; renderBlind(); }
+  else if (t.id === "bf-type") onFormText();
+  else if (t.id === "bf-nas") { $("#bf-ay").disabled = t.checked; $("#bf-am").disabled = t.checked; }
+  else if (t.id && t.id.indexOf("rv-") === 0) { S.rv[t.id.slice(3)] = t.value; }
+});
+
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (t.id === "pg") setPourG(Number(t.value));
+  else if (t.id === "shs") setShG(Number(t.value));
+  else if (t.id === "bg") setBlindG(Number(t.value), true);
+  else if (t.classList && (t.classList.contains("rmin") || t.classList.contains("rmax"))) rangeSlide(t);
+  else if (t.id && /^bf-(name|batch|src|notes)$/.test(t.id)) { if (t.id === "bf-name") autoFill(); onFormText(); }
+});
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t.closest) return;
+  if (t.closest("#savebtn")) saveAll();
+  else if (t.closest("#expbtn")) {
+    S.lastExport = new Date().toISOString(); schedule("fills"); paintBackup();
+    var txt = exportText(), box = $("#exp");
+    box.value = txt; box.hidden = false;
+    copyText(txt, t.closest("#expbtn"));
+  }
+});
+
+/* add / edit / remove bottles */
+var editId = null, formInit = null, delArmed = false, formStyles = [], formTouched = false;
+function formDraft() { return { type: fval("bf-type"), name: fval("bf-name"), batch: fval("bf-batch"), src: fval("bf-src"), notes: fval("bf-notes") }; }
+function paintFormStyles() {
+  $("#bfsty").innerHTML = STYLES.map(function (x) { return '<button type="button" aria-pressed="' + (formStyles.indexOf(x) > -1) + '" data-v="' + esc(x) + '">' + esc(x) + "</button>"; }).join("");
+}
+var CATALOG = [["Buffalo Trace","Bourbon",90,"NAS"],["Eagle Rare 10 Year","Bourbon",90,"10 yr"],["Blanton's Original Single Barrel","Bourbon",93,"NAS"],["E.H. Taylor Small Batch","Bourbon",100,"NAS"],["E.H. Taylor Single Barrel","Bourbon",100,"NAS"],["Weller Special Reserve","Wheated Bourbon",90,"NAS"],["Weller Antique 107","Wheated Bourbon",107,"NAS"],["Weller 12 Year","Wheated Bourbon",90,"12 yr"],["Weller Full Proof","Wheated Bourbon",114,"NAS"],["Weller Single Barrel","Wheated Bourbon",97,"NAS"],["Maker's Mark","Wheated Bourbon",90,"NAS"],["Maker's Mark 46","Wheated Bourbon",94,"NAS"],["Larceny Small Batch","Wheated Bourbon",92,"NAS"],["Wild Turkey 101","Bourbon",101,"NAS"],["Russell's Reserve 10 Year","Bourbon",90,"10 yr"],["Russell's Reserve Single Barrel","Bourbon",110,"NAS"],["Elijah Craig Small Batch","Bourbon",94,"NAS"],["Evan Williams Bottled-in-Bond","Bourbon",100,"NAS"],["Old Grand-Dad Bonded","Bourbon",100,"NAS"],["Old Grand-Dad 114","Bourbon",114,"NAS"],["Heaven Hill Bottled-in-Bond 7 Year","Bourbon",100,"7 yr"],["1792 Bottled in Bond","Bourbon",100,"NAS"],["1792 Full Proof","Bourbon",125,"NAS"],["Four Roses","Bourbon",80,"NAS"],["Four Roses Small Batch","Bourbon",90,"NAS"],["Four Roses Small Batch Select","Bourbon",104,"NAS"],["Four Roses Single Barrel","Bourbon",100,"NAS"],["Woodford Reserve","Bourbon",90.4,"NAS"],["Woodford Reserve Double Oaked","Bourbon",90.4,"NAS"],["Jim Beam","Bourbon",80,"NAS"],["Knob Creek 9 Year","Bourbon",100,"9 yr"],["Knob Creek 12 Year","Bourbon",100,"12 yr"],["Baker's 7 Year","Bourbon",107,"7 yr"],["Basil Hayden","Bourbon",80,"NAS"],["Bulleit Bourbon","Bourbon",90,"NAS"],["Old Forester 86 Proof","Bourbon",86,"NAS"],["Old Forester 100 Proof","Bourbon",100,"NAS"],["Old Forester 1870 Original Batch","Bourbon",90,"NAS"],["Old Forester 1910 Old Fine Whisky","Bourbon",93,"NAS"],["Old Forester 1920 Prohibition Style","Bourbon",115,"NAS"],["Michter's US*1 Small Batch Bourbon","Bourbon",91.4,"NAS"],["Angel's Envy","Bourbon",86.6,"NAS"],["Rittenhouse Rye Bottled-in-Bond","Rye",100,"NAS"],["Sazerac Rye","Rye",90,"NAS"],["Old Overholt Bonded Rye","Rye",100,"NAS"],["Pikesville Rye","Rye",110,"6 yr"],["Bulleit Rye","Rye",90,"NAS"],["WhistlePig 10 Year Rye","Rye",100,"10 yr"],["E.H. Taylor Straight Rye","Rye",100,"NAS"]];
+function catFind(name) {
+  var n = String(name || "").trim().toLowerCase(); if (!n) return null;
+  for (var i = 0; i < CATALOG.length; i++) if (CATALOG[i][0].toLowerCase() === n) return CATALOG[i];
+  return null;
+}
+(function fillNames() { var dl = document.getElementById("bf-names"); if (dl) dl.innerHTML = CATALOG.map(function (c) { return '<option value="' + esc(c[0]) + '">'; }).join(""); })();
+var lastAuto = null;
+function autoFill() {
+  var m = $("#bf-auto"); if (!m) return;
+  if (editId) { m.textContent = ""; return; }
+  var c = catFind(fval("bf-name"));
+  if (!c) { m.textContent = ""; return; }
+  var prev = lastAuto; lastAuto = c;
+  var prevYr = null; if (prev) { var pm = /(\d+)\s*yr/.exec(prev[3]); prevYr = pm ? pm[1] : ""; }
+  fset("bf-type", c[1]);
+  if (fval("bf-proof") === "" || (prev && String(prev[2]) === fval("bf-proof"))) fset("bf-proof", c[2]);
+  var nas = c[3] === "NAS", mm = /(\d+)\s*yr/.exec(c[3]);
+  var ayFree = fval("bf-ay") === "" || (prev && prevYr !== null && prevYr === fval("bf-ay")) || $("#bf-ay").disabled;
+  var nasFree = !$("#bf-nas").checked || (prev && prev[3] === "NAS");
+  if (nas) { if (nasFree && ayFree) { $("#bf-nas").checked = true; $("#bf-ay").disabled = true; $("#bf-am").disabled = true; fset("bf-ay", ""); fset("bf-am", ""); } }
+  else if (mm && ayFree && (!$("#bf-nas").checked || nasFree)) { $("#bf-nas").checked = false; $("#bf-ay").disabled = false; $("#bf-am").disabled = false; fset("bf-ay", mm[1]); }
+  m.textContent = "Filled in from Neat's built-in list. Check proof and age against your label.";
+  formStyles = autoStyles(formDraft()); formTouched = false; paintFormStyles();
+}
+function onFormText() { if (!formTouched) { formStyles = autoStyles(formDraft()); paintFormStyles(); } }
+function toggleFormStyle(btn) {
+  var v = btn.getAttribute("data-v"), i = formStyles.indexOf(v);
+  if (i > -1) formStyles.splice(i, 1); else formStyles.push(v);
+  formTouched = true; paintFormStyles();
+}
+function markNAS() {
+  var list = B.filter(ageGap);
+  if (!list.length) return;
+  if (!(S.nasAt && Date.now() - S.nasAt < 6000)) { S.nasAt = Date.now(); renderGrid(); return; }
+  S.nasAt = 0;
+  list.forEach(function (b) { S.edits[b.id] = Object.assign({}, S.edits[b.id] || {}, { age: "NAS" }); });
+  rebuildB(); schedule("bottles"); renderGrid();
+}
+var fval = function (id) { return $("#" + id).value; };
+var fset = function (id, v) { $("#" + id).value = v; };
+function formMsg(t) { $("#bf-msg").textContent = t || ""; }
+function openForm(id, dup) {
+  editId = id && !dup ? id : null; delArmed = false;
+  var b = id ? byId[id] : null;
+  $("#bf-title").textContent = b && dup ? "Duplicate bottle" : b ? "Edit bottle" : "Add bottle";
+  var types = ["Bourbon", "Wheated Bourbon", "Rye", "Blend"];
+  if (b && types.indexOf(b.type) < 0) types.push(b.type);
+  $("#bf-type").innerHTML = types.map(function (t) { return "<option>" + esc(t) + "</option>"; }).join("");
+  var st = b && !dup ? (stat(b.id) === "Sealed" ? "Sealed" : "Open") : "Sealed";
+  var ay = b && b.ageY != null ? Math.floor(b.ageY + 1e-9) : "", am = b && b.ageY != null ? Math.round((b.ageY - Math.floor(b.ageY + 1e-9)) * 12) : "";
+  fset("bf-name", b ? b.name : ""); fset("bf-type", b ? b.type : "Bourbon"); fset("bf-status", st);
+  fset("bf-proof", b && b.proof !== "" ? b.proof : ""); fset("bf-ml", b && b.ml ? b.ml : "");
+  fset("bf-ay", ay); fset("bf-am", am === 0 ? "" : am);
+  fset("bf-batch", b ? b.batch : ""); fset("bf-src", b ? b.src : ""); $("#bf-shelf").innerHTML = '<option value="">Not shelved yet</option>' + shelfOrder().map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""); fset("bf-shelf", b ? b.shelf : "");
+  fset("bf-fill", b && !dup ? Math.round(lvl(b.id)) : 100); fset("bf-notes", b ? b.notes : ""); fset("bf-price", b && b.price !== "" ? b.price : "");
+  var nasOn = !!(b && isNAS(b));
+  $("#bf-nas").checked = nasOn; $("#bf-ay").disabled = nasOn; $("#bf-am").disabled = nasOn;
+  formTouched = !!(b && S.tags[b.id]);
+  formStyles = b ? stylesOf(b).slice() : autoStyles(formDraft());
+  paintFormStyles();
+  formInit = { st: st, fill: String(fval("bf-fill")) };
+  $("#bf-del").hidden = !editId; $("#bf-dup").hidden = !editId; $("#bf-del").textContent = "Remove bottle";
+  $("#bf-qtyrow").hidden = !!editId; fset("bf-qty", 1);
+  $("#bf-save").textContent = editId ? "Save bottle" : (dup ? "Add duplicate" : "Add bottle");
+  formMsg(""); $("#bf-auto").textContent = ""; lastAuto = null;
+  var d = $("#bform"); if (!d.open) d.showModal();
+}
+function saveForm() {
+  var name = fval("bf-name").trim();
+  if (!name) { formMsg("Give the bottle a name."); return; }
+  var pr = fval("bf-proof"), proof = pr === "" ? "" : Number(pr);
+  if (proof !== "" && (!isFinite(proof) || proof <= 0 || proof > 200)) { formMsg("Proof should be a number like 114.2."); return; }
+  var ay = fval("bf-ay") === "" ? 0 : Number(fval("bf-ay")), am = fval("bf-am") === "" ? 0 : Number(fval("bf-am"));
+  var nas = !!$("#bf-nas").checked;
+  if (!nas && (!isFinite(ay) || !isFinite(am) || ay < 0 || am < 0 || am > 11)) { formMsg("Age should be whole years and 0 to 11 months."); return; }
+  var ml = fval("bf-ml") === "" ? 0 : Number(fval("bf-ml"));
+  if (!isFinite(ml) || ml < 0) { formMsg("Size should be a number of mL, or blank for 750."); return; }
+  var price = fval("bf-price") === "" ? "" : Number(fval("bf-price"));
+  if (price !== "" && (!isFinite(price) || price < 0)) { formMsg("Price should be a number like 59.99."); return; }
+  var qty = 1;
+  if (!editId) {
+    var qs = fval("bf-qty"); qty = qs === "" ? 1 : Number(qs);
+    if (!isFinite(qty) || qty < 1 || qty > 24 || Math.floor(qty) !== qty) { formMsg("How many should be a whole number from 1 to 24."); return; }
+  }
+  var f = { name: name, type: fval("bf-type"), batch: fval("bf-batch").trim(), proof: proof, age: nas ? "NAS" : (ay || am ? Math.floor(ay) + " yr" + (am ? " " + Math.floor(am) + " mo" : "") : ""),
+    src: fval("bf-src").trim(), ml: ml, shelf: fval("bf-shelf"), notes: fval("bf-notes").trim(), price: price };
+  var status = fval("bf-status"), ids = [], fillStr = String(fval("bf-fill")), fill = Number(fillStr);
+  if (!editId) {
+    var base = Date.now().toString(36), stamp = new Date().toISOString();
+    for (var qi = 0; qi < qty; qi++) {
+      var nid = "c" + base + (qi ? "x" + qi : "");
+      ids.push(nid);
+      S.added.push(Object.assign({ id: nid, status: status, added: stamp }, f));
+    }
+  } else { S.edits[editId] = f; ids = [editId]; }
+  ids.forEach(function (id) {
+    var autoSt = autoStyles(Object.assign({ id: id }, f));
+    var same = formStyles.length === autoSt.length && formStyles.every(function (x) { return autoSt.indexOf(x) > -1; });
+    if (same) delete S.tags[id]; else S.tags[id] = formStyles.slice();
+    if (!editId || status !== formInit.st || fillStr !== formInit.fill) {
+      S.status[id] = status;
+      S.levels[id] = status === "Sealed" ? 100 : (isFinite(fill) && fillStr !== "" ? Math.max(0, Math.min(100, r1(fill))) : 100);
+    }
+  });
+  if (!editId) { var sm = $("#savemsg"); if (sm) sm.textContent = qty > 1 ? "Added " + qty + " bottles: " + name + "." : "Added " + name + "."; }
+  rebuildB(); schedule("bottles"); schedule("fills");
+  $("#bform").close();
+  renderGrid();
+  if (S.view === "pour") { renderControls(); if (S.pick) renderStage(); }
+  if (S.view === "blind") renderBlind();
+}
+function removeBottle() {
+  if (!editId) return;
+  if (!delArmed) { delArmed = true; $("#bf-del").textContent = "Tap again to remove"; return; }
+  if (S.removed.indexOf(editId) < 0) S.removed.push(editId);
+  S.bPicks = S.bPicks.filter(function (x) { return x !== editId; });
+  if (S.pick && S.pick.id === editId) S.pick = null;
+  rebuildB(); schedule("bottles");
+  $("#bform").close();
+  renderGrid();
+  if (S.view === "pour") { renderControls(); renderStage(); }
+  if (S.view === "blind") renderBlind();
+}
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  if (!t.closest) return;
+  if (t.closest("#bfsty button")) toggleFormStyle(t.closest("#bfsty button"));
+  else if (t.closest("#nasbtn")) markNAS();
+  else if (t.closest("#addbtn")) openForm(null);
+  else if (t.closest("#sh-edit")) { var id = S.sel; $("#sheet").close(); openForm(id); }
+  else if (t.closest("#sh-dup")) { var did = S.sel; $("#sheet").close(); openForm(did, true); }
+  else if (t.closest("#bf-dup")) { var did2 = editId; if (did2) openForm(did2, true); }
+  else if (t.closest("#bf-close") || t === $("#bform")) $("#bform").close();
+  else if (t.closest("#bf-del")) removeBottle();
+});
+document.addEventListener("submit", function (e) {
+  if (e.target && e.target.id === "bf") { e.preventDefault(); saveForm(); }
+});
+
+/* shelves editor */
+var shDraft = [];
+function paintShelves() {
+  $("#shd-list").innerHTML = shDraft.map(function (r, i) {
+    return '<div class="shrow"><input type="text" data-si="' + i + '" value="' + esc(r.name) + '" maxlength="40" placeholder="Shelf name" aria-label="Shelf name ' + (i + 1) + '"><button type="button" class="ghost" data-sdel="' + i + '" aria-label="Remove shelf ' + (i + 1) + '">Remove</button></div>';
+  }).join("");
+}
+function openShelves() {
+  shDraft = shelfOrder().map(function (n) { return { old: n, name: n }; });
+  $("#shd-msg").textContent = ""; paintShelves();
+  var d = $("#shdlg"); if (!d.open) d.showModal();
+}
+function saveShelves() {
+  var names = shDraft.map(function (r) { return r.name.trim(); });
+  if (names.some(function (n) { return !n; })) { $("#shd-msg").textContent = "Every shelf needs a name. Remove the blank ones."; return; }
+  var seen = {}; for (var i = 0; i < names.length; i++) { var k = names[i].toLowerCase(); if (seen[k]) { $("#shd-msg").textContent = "Two shelves are called \"" + names[i] + "\". Give each its own name."; return; } seen[k] = 1; }
+  var map = {}, kept = {};
+  shDraft.forEach(function (r, i) { if (r.old != null) { map[r.old] = names[i]; kept[r.old] = 1; } });
+  shelfOrder().forEach(function (o) { if (!kept[o]) map[o] = ""; });
+  var mv = function (o) { if (o && typeof o.shelf === "string" && o.shelf in map) o.shelf = map[o.shelf]; };
+  S.added.forEach(mv); Object.keys(S.edits).forEach(function (id) { mv(S.edits[id]); });
+  S.shelves = names; S.pShelf = "any";
+  rebuildB(); schedule("bottles"); schedule("fills");
+  $("#shdlg").close(); renderGrid();
+  if (S.view === "pour") renderControls();
+}
+document.addEventListener("input", function (e) {
+  var t = e.target; if (t && t.getAttribute && t.getAttribute("data-si") != null) shDraft[Number(t.getAttribute("data-si"))].name = t.value;
+});
+document.addEventListener("click", function (e) {
+  var t = e.target; if (!t.closest) return;
+  if (t.closest("#shbtn")) openShelves();
+  else if (t.closest("#shd-close") || t === $("#shdlg")) $("#shdlg").close();
+  else if (t.closest("#shd-add")) { shDraft.push({ old: null, name: "" }); paintShelves(); var ins = document.querySelectorAll("#shd-list input"); if (ins.length) ins[ins.length - 1].focus(); }
+  else if (t.closest("[data-sdel]")) { shDraft.splice(Number(t.closest("[data-sdel]").getAttribute("data-sdel")), 1); paintShelves(); }
+  else if (t.closest("#shd-save")) saveShelves();
+  else if (t.closest("#w-add")) openForm(null);
+  else if (t.closest("#w-imp")) openImport();
+});
+
+/* import */
+var impData = null, impUndo = null, impArmed = false;
+function impSnapshot() { return JSON.parse(JSON.stringify({ fills: bodyOf("fills"), pours: bodyOf("pours"), blinds: bodyOf("blinds"), bottles: bodyOf("bottles") })); }
+function normalizeImport(d) {
+  var cat = Array.isArray(d.catalog) ? d.catalog.filter(function (c) { return c && c.id && c.name; }) : [];
+  if (!cat.length) return d;
+  var added = [], removed = [], sh = [];
+  cat.forEach(function (c) {
+    var sz = Number(c.sizeMl) || 0;
+    added.push({ id: String(c.id), name: String(c.name), type: c.type || "Bourbon", batch: c.batch || "", proof: c.proof == null || c.proof === "" ? "" : Number(c.proof), age: c.age || "", status: c.status || "Sealed", src: c.pick || "", ml: sz && sz !== 750 ? sz : 0, shelf: c.shelf || "", notes: c.notes || "", price: c.price == null || c.price === "" ? "" : Number(c.price), added: c.added || "" });
+    if (c.removed) removed.push(String(c.id));
+    if (c.shelf && sh.indexOf(c.shelf) < 0) sh.push(c.shelf);
+  });
+  d.bottles = { added: added, edits: {}, removed: removed };
+  if (!d.fills || typeof d.fills !== "object") d.fills = {};
+  if (!Array.isArray(d.fills.shelves) || !d.fills.shelves.length) { if (sh.length) d.fills.shelves = sh; }
+  return d;
+}
+function parseImport(txt) {
+  txt = String(txt || "").trim();
+  if (!txt) return { ok: false, msg: "" };
+  var d = null;
+  try { d = JSON.parse(txt); } catch (x) {
+    var a = txt.indexOf("{"), z = txt.lastIndexOf("}");
+    if (a > -1 && z > a) { try { d = JSON.parse(txt.slice(a, z + 1)); } catch (y) { d = null; } }
+  }
+  if (!d || typeof d !== "object" || d.pourshelf !== "backup") return { ok: false, msg: "That doesn't look like a Copy export from Neat. Copy the whole thing, from the first { to the last }." };
+  var obj = function (v) { return v && typeof v === "object" && !Array.isArray(v); };
+  if (d.fills && !obj(d.fills) || d.bottles && !obj(d.bottles) || d.pours && !obj(d.pours) || d.blinds && !obj(d.blinds)) return { ok: false, msg: "This export is damaged, so nothing was changed." };
+  if (!(d.fills || d.pours || d.blinds || d.bottles)) return { ok: false, msg: "This export has no shelf data in it." };
+  d = normalizeImport(d);
+  var cat = Array.isArray(d.catalog) ? d.catalog : [];
+  var nb = cat.length ? cat.filter(function (c) { return c && !c.removed; }).length : null;
+  var np = d.pours && Array.isArray(d.pours.log) ? d.pours.log.length : 0, ns = d.blinds && Array.isArray(d.blinds.sessions) ? d.blinds.sessions.length : 0;
+  var when = d.saved ? new Date(d.saved) : null;
+  var msg = "Found " + (nb != null ? nb + " bottles, " : "") + np + " pours and " + ns + " blind tastings" + (when && !isNaN(when) ? ", saved " + when.toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" }) : "") + ". Your current " + B.length + " bottles, " + S.pours.length + " pours and " + S.sessions.length + " blinds will be replaced.";
+  return { ok: true, msg: msg, d: d };
+}
+function impPaint() {
+  var r = parseImport($("#imp-txt").value);
+  impData = r.ok ? r.d : null; impArmed = false;
+  $("#imp-msg").textContent = r.msg;
+  var go = $("#imp-go"); go.hidden = !r.ok; go.textContent = "Replace everything with this";
+  var u = $("#imp-undo"); u.hidden = !impUndo;
+}
+function openImport() {
+  $("#imp-txt").value = ""; $("#imp-file").value = ""; impPaint();
+  if (impUndo) $("#imp-msg").textContent = "Your last import can still be undone until you close the app.";
+  var d = $("#impdlg"); if (!d.open) d.showModal();
+}
+function applyImport(parts) {
+  if (parts.fills) applyFills(parts.fills);
+  if (parts.pours) applyPours(parts.pours);
+  if (parts.blinds) applyBlinds(parts.blinds);
+  if (parts.bottles) applyBottles(parts.bottles); else rebuildB();
+  S.pick = null; S.bView = null; S.sel = null; S.gsel = null;
+  S.bPicks = S.bPicks.filter(function (x) { return !!byId[x] && S.removed.indexOf(x) < 0; });
+  paintBackup(); renderGrid();
+  if (S.view === "pour") { renderControls(); renderStage(); renderRecent(); }
+  if (S.view === "blind") renderBlind();
+  KINDS.forEach(function (k) { schedule(k); });
+  saveAll();
+}
+function doImport() {
+  if (!impData) return;
+  if (!impArmed) { impArmed = true; $("#imp-go").textContent = "Tap again to replace"; return; }
+  impUndo = impSnapshot();
+  applyImport(impData);
+  $("#impdlg").close();
+  var sm = $("#savemsg"); if (sm) sm.textContent = "Imported " + B.length + " bottles. Saving...";
+}
+function undoImport() {
+  if (!impUndo) return;
+  var u = impUndo; impUndo = null;
+  applyImport(u);
+  $("#impdlg").close();
+}
+document.addEventListener("input", function (e) { if (e.target && e.target.id === "imp-txt") impPaint(); });
+document.addEventListener("change", function (e) {
+  if (!e.target || e.target.id !== "imp-file") return;
+  var f = e.target.files && e.target.files[0]; if (!f) return;
+  var rd = new FileReader();
+  rd.onload = function () { $("#imp-txt").value = String(rd.result || ""); impPaint(); };
+  rd.onerror = function () { $("#imp-msg").textContent = "Couldn't read that file."; };
+  rd.readAsText(f);
+});
+document.addEventListener("click", function (e) {
+  var t = e.target; if (!t.closest) return;
+  if (t.closest("#impbtn")) openImport();
+  else if (t.closest("#imp-go")) doImport();
+  else if (t.closest("#imp-undo")) undoImport();
+  else if (t.closest("#imp-close") || t === $("#impdlg")) $("#impdlg").close();
+});
+
+/* drag to rank */
+var drag = null;
+document.addEventListener("pointerdown", function (e) {
+  var gr = e.target.closest ? e.target.closest(".grip") : null; if (!gr) return;
+  var card = gr.closest(".gcard"), cards = [].slice.call(card.parentNode.children);
+  e.preventDefault();
+  drag = { card: card, cards: cards, idx: cards.indexOf(card), y: e.clientY, id: e.pointerId, over: cards.indexOf(card), moved: false };
+  card.classList.add("drag");
+  try { gr.setPointerCapture(e.pointerId); } catch (x) {}
+});
+document.addEventListener("pointermove", function (e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var dy = e.clientY - drag.y;
+  if (Math.abs(dy) > 4) drag.moved = true;
+  drag.card.style.transform = "translateY(" + dy + "px)";
+  var r = drag.card.getBoundingClientRect(), c = r.top + r.height / 2, n = 0;
+  var others = drag.cards.filter(function (x) { return x !== drag.card; });
+  others.forEach(function (x) {
+    var q = x.getBoundingClientRect();
+    if (q.top + q.height / 2 < c) n++;
+    x.classList.remove("ins", "ins-end");
+  });
+  drag.over = n;
+  if (n < others.length) others[n].classList.add("ins"); else others[others.length - 1].classList.add("ins-end");
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  var d = drag, s = curSession(); drag = null;
+  if (s && d.moved && d.over !== d.idx) {
+    var L = s.order[d.idx];
+    s.order.splice(d.idx, 1); s.order.splice(d.over, 0, L);
+    s.ranked = true; schedule("blinds");
+  }
+  renderBlind();
+}
+document.addEventListener("pointerup", endDrag);
+document.addEventListener("pointercancel", endDrag);
+document.addEventListener("keydown", function (e) {
+  var gr = e.target.closest ? e.target.closest(".grip") : null;
+  if (!gr || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+  e.preventDefault();
+  var s = curSession(); if (!s) return;
+  var L = gr.getAttribute("data-g"), i = s.order.indexOf(L), j = i + (e.key === "ArrowUp" ? -1 : 1);
+  if (j < 0 || j >= s.order.length) return;
+  s.order.splice(i, 1); s.order.splice(j, 0, L);
+  s.ranked = true; schedule("blinds"); renderBlind();
+  var g2 = document.querySelector('.grip[data-g="' + L + '"]'); if (g2) g2.focus();
+});
+
+/* ---------- events ---------- */
+function showView(v) {
+  S.view = v;
+  $("#v-shelf").hidden = v !== "shelf"; $("#v-pour").hidden = v !== "pour";
+  $("#t-shelf").setAttribute("aria-selected", v === "shelf"); $("#t-pour").setAttribute("aria-selected", v === "pour");
+  $("#v-blind").hidden = v !== "blind"; $("#t-blind").setAttribute("aria-selected", v === "blind");
+  if (v === "blind") renderBlind();
+  if (v === "pour") { renderControls(); if (!S.pick) draw(); else renderStage(); renderRecent(); }
+}
+document.addEventListener("click", function (e) {
+  var t = e.target;
+  var tab = t.closest("[data-view]"); if (tab) { showView(tab.getAttribute("data-view")); return; }
+  var shc = t.closest("#shchips button"); if (shc) { setShG(Number(shc.getAttribute("data-shg"))); return; }
+  var tile = t.closest(".tile"); if (tile) { openSheet(tile.getAttribute("data-id")); return; }
+  var f = t.closest("#fseg button"); if (f) { S.filter = f.getAttribute("data-v"); renderGrid(); return; }
+  var g = t.closest("#gseg button"); if (g) { S.pourG = Number(g.getAttribute("data-v")); schedule("fills"); renderControls(); if (S.pick && !S.pick.logged) renderStage(); return; }
+  var sh = t.closest("#shseg button"); if (sh) { S.pShelf = sh.getAttribute("data-v"); renderControls(); return; }
+  var ty = t.closest("#tyseg button"); if (ty) { S.pStyle = ty.getAttribute("data-v"); renderControls(); return; }
+  if (t.closest("#draw")) { draw(); return; }
+  var act = t.closest("[data-act]");
+  if (act) {
+    var a = act.getAttribute("data-act");
+    if (a === "again") draw();
+    else if (a === "undo") undoPour();
+    else if (a === "reveal") { S.pick.revealed = true; renderStage(); }
+    else if (a === "log" && S.pick && !S.pick.logged) { doPour(S.pick.id); S.pick.logged = S.pourG; renderStage(); renderRecent(); renderControls(); }
+    return;
+  }
+  if (t.closest("#sh-close")) { $("#sheet").close(); return; }
+  var chip = t.closest("#chips button"); if (chip) { setLevel(S.sel, Number(chip.getAttribute("data-fill"))); $("#fill").value = Math.round(lvl(S.sel)); return; }
+  var st = t.closest("#stseg button");
+  if (st) {
+    var id = S.sel, v = st.getAttribute("data-v");
+    if (v !== stat(id)) {
+      var was = stat(id), fo = S.fin[id];
+      if (v === "Finished") { S.fin[id] = { date: new Date().toISOString(), verdict: "", note: "", prev: lvl(id), prevStatus: was }; S.status[id] = "Finished"; S.levels[id] = 0; }
+      else {
+        S.status[id] = v;
+        if (was === "Finished") { S.levels[id] = v === "Sealed" ? 100 : (fo && typeof fo.prev === "number" && fo.prev > 0 ? fo.prev : 50); delete S.fin[id]; }
+        else { S.levels[id] = lvl(id); if (v === "Sealed") S.levels[id] = 100; }
+      }
+      schedule("fills"); paintSheet(); refreshTile(id); renderGrid();
+    }
+    return;
+  }
+  var fv = t.closest("#finseg button"); if (fv && S.sel && S.fin[S.sel]) { var cur = S.fin[S.sel]; cur.verdict = cur.verdict === fv.getAttribute("data-fv") ? "" : fv.getAttribute("data-fv"); schedule("fills"); paintFin(S.sel); return; }
+  if (t.closest("#sh-undo")) { undoPour(); return; }
+  if (t.closest("#sh-pour")) { doPour(S.sel, S.shG); paintSheet(); refreshTile(S.sel); if (S.view === "pour") { renderControls(); renderRecent(); } return; }
+  if (t === $("#sheet")) $("#sheet").close();
+});
+$("#sh-rate").addEventListener("input", function (e) {
+  var id = S.sel; if (!id) return;
+  var v = e.target.value.trim();
+  if (v === "") delete S.rate[id]; else { var n = Number(v); if (!isFinite(n)) return; S.rate[id] = Math.max(0, Math.min(10, r1(n))); }
+  schedule("fills"); refreshTile(id); $("#sh-ravg").textContent = ratingOf(id) ? (ratingOf(id).kind === "blind" ? "Showing your blind average: " + ratingOf(id).v.toFixed(1) + "." : "Showing your own rating.") : "No rating yet.";
+});
+$("#fin-note").addEventListener("input", function (e) { if (S.sel && S.fin[S.sel]) { S.fin[S.sel].note = e.target.value.slice(0, 200); schedule("fills"); } });
+$("#fill").addEventListener("input", function (e) { setLevel(S.sel, Number(e.target.value)); });
+$("#q").addEventListener("input", function (e) { S.q = e.target.value.trim(); renderGrid(); });
+$("#sealedOk").addEventListener("change", function () { renderControls(); });
+$("#blind").addEventListener("change", function () { if (S.pick) renderStage(); });
+$("#sheet").addEventListener("close", function () { S.sel = null; renderGrid(); if (S.view === "pour") { renderControls(); renderStage(); renderRecent(); } });
+
+/* ---------- boot ---------- */
+function boot() {
+  renderGrid();
+  var useDb = window.claude && typeof window.claude.use === "function" ? window.claude.use("db") : Promise.resolve(null);
+  Promise.resolve(useDb).catch(function () { return null; }).then(function (d) {
+    db = d;
+    if (!db) {
+      applyFills(lsGet("fills")); applyPours(lsGet("pours")); applyBlinds(lsGet("blinds")); applyBottles(lsGet("bottles"));
+      renderGrid(); return;
+    }
+    var timer = setTimeout(function () { setNote("Saved levels haven't loaded yet. Showing defaults until they do."); }, 10000);
+    var loaded = { fills: false, pours: false, blinds: false, bottles: false };
+    var done = function (k) { loaded[k] = true; if (loaded.fills && loaded.pours && loaded.blinds && loaded.bottles) { clearTimeout(timer); setNote(""); } };
+    var onErr = function (e) { clearTimeout(timer); setNote("Couldn't load saved levels (" + ((e && e.code) || "error") + ")."); };
+    db.doc("shelf/fills").onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) done("fills");
+      if (snap.metadata.hasPendingWrites || pending.fills || busy.fills) return;
+      if (snap.exists) { applyFills(snap.data()); renderGrid(); if (S.view === "pour") renderControls(); if (S.sel) paintSheet(); }
+    }, onErr);
+    db.doc("shelf/pours").onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) done("pours");
+      if (snap.metadata.hasPendingWrites || pending.pours || busy.pours) return;
+      if (snap.exists) { applyPours(snap.data()); if (S.view === "pour") renderRecent(); }
+    }, onErr);
+    db.doc("shelf/blinds").onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) done("blinds");
+      if (snap.metadata.hasPendingWrites || pending.blinds || busy.blinds || drag || S.gsel) return;
+      if (snap.exists) {
+        applyBlinds(snap.data());
+        var ta = $("#bl-paste");
+        if (S.view === "blind" && !(ta && ta.value)) renderBlind();
+      }
+    }, onErr);
+    db.doc("shelf/bottles").onSnapshot(function (snap) {
+      if (!snap.metadata.fromCache) done("bottles");
+      if (snap.metadata.hasPendingWrites || pending.bottles || busy.bottles) return;
+      if (snap.exists) {
+        applyBottles(snap.data()); renderGrid();
+        if (S.view === "pour") renderControls();
+        if (S.view === "blind") { var tb = $("#bl-paste"); if (!(tb && tb.value)) renderBlind(); }
+      }
+    }, onErr);
+  });
+}
+boot();
+
+/* ---------- install, offline, updates ---------- */
+(function () {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  var standalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var hinted = false; try { hinted = localStorage.getItem("neat-ioshint") === "1"; } catch (e) {}
+  if (ios && !standalone && !hinted) $("#ios").hidden = false;
+  $("#ios-x").addEventListener("click", function () { $("#ios").hidden = true; try { localStorage.setItem("neat-ioshint", "1"); } catch (e) {} });
+  if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
+  var refreshing = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () { if (refreshing) return; refreshing = true; location.reload(); });
+  navigator.serviceWorker.register("sw.js").then(function (reg) {
+    var offer = function (w) { $("#upd").hidden = false; $("#upd-go").onclick = function () { w.postMessage("skip"); }; };
+    if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
+    reg.addEventListener("updatefound", function () {
+      var n = reg.installing; if (!n) return;
+      n.addEventListener("statechange", function () { if (n.state === "installed" && navigator.serviceWorker.controller) offer(n); });
+    });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) reg.update().catch(function () {}); });
+  }).catch(function () {});
+})();
+</script>
+
+
+</body></html>

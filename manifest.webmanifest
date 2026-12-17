@@ -1,0 +1,16 @@
+{
+  "name": "Neat",
+  "short_name": "Neat",
+  "description": "Track your bourbon shelf, pour at random and run blind tastings.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EFE7DA",
+  "theme_color": "#EFE7DA",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
